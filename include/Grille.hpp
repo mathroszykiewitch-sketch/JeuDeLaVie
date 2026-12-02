@@ -5,6 +5,8 @@
 #include <string> // Inclusion de string pour manipuler les chemins de fichiers.
 #include "Cellule.hpp"
 
+class Regle;
+
 //Classe représentant la grille du jeu
 class Grille {
 private:
@@ -27,7 +29,7 @@ public:
     int compterVoisinsVivants(int i, int j) const;
 
     // Prépare le tour du jeu
-    void preparerTour();
+    void preparerTour(Regle& regle);
 
     // Applique les changements du tampon vers la matrice principale
     void appliquerMiseAJour();

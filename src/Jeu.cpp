@@ -5,6 +5,7 @@
 #include "Grille.hpp"
 #include <fstream> //Inclusion pour lire les fichiers
 #include <iostream> //Inclusion pour afficher des messages
+#include <filesystem> //Inclusion pour gérer les fichiers
 #include <thread> //Inclusion pour
 #include <chrono> // Inclusion pour gérer le temps
 
@@ -57,24 +58,16 @@ void Jeu::chargerGrille(const std::string& cheminFichier) {
 //Execute un jeu
 void Jeu::executerTour() {
 
-    //Copie les états dans la matrice actuelle
-    grille.preparerTour();
-
-    // Parcourt toutes les lignes
-    for (int i = 0; i < grille.getM(); ++i) {
-        // Parcourt toutes les colonnes
-        for (int j = 0; j < grille.getN(); ++j) {
-            // Vérification de l'état suivant de chaque cellule
-            grille.getCellule(i, j).verifierEtat(grille, i, j, *regle);
-        }
-    }
-
+    // Calculer les prochains états dans le tampon
+    grille.preparerTour(*regle);
     grille.appliquerMiseAJour(); //Affichage des nouvelles valeurs
     t++; //Ajout d'une itération
 }
 
 //Jeu en mode console
 void Jeu::executerModeConsole(const std::string& dossierSortie) {
+
+    std::filesystem::create_directories(dossierSortie);
 
     //Continu tant que le jeu n'est pas finit
     while (!estTermine()) {

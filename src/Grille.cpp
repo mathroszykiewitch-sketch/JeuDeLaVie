@@ -70,16 +70,23 @@ int Grille::compterVoisinsVivants(int i, int j) const {
 }
 
 //Prépare le tour du jeu
-void Grille::preparerTour() {
-    //Parcours toutes les lignes
+void Grille::preparerTour(Regle& regle) {
+
+    // Copier la grille actuelle dans le tampon
     for (int i = 0; i < m; ++i) {
-        //Parcours toutes les colonnes
         for (int j = 0; j < n; ++j) {
 
-            //Récupère l'état de la cellule
             bool vivante = matrice[i][j].estVivante();
-            //Remplace l'état de la matrice par l'état du tampon
-            tamponMatrice[i][j].setEtat(vivante ? static_cast<Etat*>(new Vivant()) : static_cast<Etat*>(new Mort()));
+
+            tamponMatrice[i][j].setEtat(vivante ? static_cast<Etat*>(new Vivant()): static_cast<Etat*>(new Mort()));
+        }
+    }
+
+    // Calculer les prochains états dans le tampon
+    for (int i = 0; i < m; ++i) {
+        for (int j = 0; j < n; ++j) {
+
+            tamponMatrice[i][j].verifierEtat(*this, i, j, regle);
         }
     }
 }
