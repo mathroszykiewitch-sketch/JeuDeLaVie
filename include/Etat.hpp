@@ -1,15 +1,19 @@
 #ifndef ETAT_HPP
 #define ETAT_HPP
 
+// Remplace include, class nous prévient de l'existence de ces classes et évite les inclusions circulaires
+// inclusion circulaire : quand un fichier A inclus un fichier B qui inclus lui même A
 class Cellule;
 class Grille;
 class Regle;
 
 class Etat {
 public:
-    virtual ~Etat() = default;
-    virtual void verifier(Cellule& cellule, const Grille& grille, int i, int j, Regle& regle) = 0;
-    virtual bool estVivant() const = 0;
+    virtual ~Etat() = default; // Destructeur virtuel
+    virtual bool estVivant() const = 0; // Méthode vérifiant l'Etat de la cellule
+
+    //Méthode virtuelle vérifiant l'état d'une cellule
+    virtual void verifier(Cellule& cellule, const Grille& grille, int i, int j, Regle& regle) = 0; 
 };
 
 #endif
