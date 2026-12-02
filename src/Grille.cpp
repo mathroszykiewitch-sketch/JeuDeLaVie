@@ -1,80 +1,123 @@
+//Inclusion
 #include "Grille.hpp"
 #include "Vivant.hpp"
 #include "Mort.hpp"
-#include <fstream>
-#include <iostream>
+#include <fstream> // Inclusion pour écrire dans les fichiers
+#include <iostream> // Inclusion pour afficher des lessages
 
-Grille::Grille(int lignes, int colonnes) : m(lignes), n(colonnes) {
-    matrice.resize(m);
-    tamponMatrice.resize(m);
+//Constructeur
+Grille::Grille(int m, int n) {
+    this->m = m;
+    this->n = n;
+
+    matrice.resize(m); // Redimensionne la matrice principale
+    tamponMatrice.resize(m); // Redimensionne également le tampon.
+
     for (int i = 0; i < m; ++i) {
-        matrice[i].reserve(n);
-        tamponMatrice[i].reserve(n);
+        matrice[i].reserve(n); //Reserve la mémoire pour une cellule
+        tamponMatrice[i].reserve(n); //Reserve la mémoire pour une cellule
+
         for (int j = 0; j < n; ++j) {
-            matrice[i].emplace_back(i, j, new Mort());
-            tamponMatrice[i].emplace_back(i, j, new Mort());
+            matrice[i].emplace_back(i, j, new Mort()); //Ajoute une cellule morte
+            tamponMatrice[i].emplace_back(i, j, new Mort()); //Ajoute une cellule morte
         }
     }
 }
 
-int Grille::getM() const { return m; }
-int Grille::getN() const { return n; }
+//Getters retournant le nombre de lignes et de colonnes
+int Grille::getM() const { 
+    return m; 
+}
 
+int Grille::getN() const { 
+    return n; 
+}
+
+//Retourne la position d'une cellule dans la matrice
 Cellule& Grille::getCellule(int i, int j) {
     return matrice[i][j];
 }
 
+//Lis la cellule sans la modifier
 const Cellule& Grille::getCellule(int i, int j) const {
     return matrice[i][j];
 }
 
+//Compte les voisins vivants de la cellule
 int Grille::compterVoisinsVivants(int i, int j) const {
-    int count = 0;
-    for (int di = -1; di <= 1; ++di) {
-        for (int dj = -1; dj <= 1; ++dj) {
-            if (di == 0 && dj == 0) continue;
+    int count = 0; //initialiser à 0
 
+    //Règles de parcours : 
+    // -1 = ligne/colonne précédente
+    // 0 = même ligne/colonne
+    // 1 = ligne/colonne suivante
+
+    for (int di = -1; di <= 1; ++di)  { // on parcours les lignes
+        for (int dj = -1; dj <= 1; ++dj) { // on parcours les colonnes
+            if (di == 0 && dj == 0) continue; // on se trouve dans la cellule donc on ne la prends pas en compte
+
+            //Calcul de la ligne du voisin
             int ni = (i + di + m) % m;
             int nj = (j + dj + n) % n;
 
+            //si le voisin est vivant, on augmente le conteur
             if (matrice[ni][nj].estVivante()) {
                 count++;
             }
         }
     }
-    return count;
+    return count; // renvoie le nombre total de vivants
 }
 
+//Prépare le tour du jeu
 void Grille::preparerTour() {
+    //Parcours toutes les lignes
     for (int i = 0; i < m; ++i) {
+        //Parcours toutes les colonnes
         for (int j = 0; j < n; ++j) {
+
+            //Récupère l'état de la cellule
             bool vivante = matrice[i][j].estVivante();
-            // Cast explicite vers Etat* pour l'opérateur ternaire
+            //Remplace l'état de la matrice par l'état du tampon
             tamponMatrice[i][j].setEtat(vivante ? static_cast<Etat*>(new Vivant()) : static_cast<Etat*>(new Mort()));
         }
     }
 }
 
+//Appliquer les changements du tampon à la matrice principale
 void Grille::appliquerMiseAJour() {
+    //Parcours toutes les lignes
     for (int i = 0; i < m; ++i) {
+        //Parcours toutes les colonnes
         for (int j = 0; j < n; ++j) {
+            
+            //Récupère l'état de la cellule
             bool vivanteTampon = tamponMatrice[i][j].estVivante();
-            // Cast explicite vers Etat* pour l'opérateur ternaire
+            //Remplace l'état de la matrice par l'état du tampon
             matrice[i][j].setEtat(vivanteTampon ? static_cast<Etat*>(new Vivant()) : static_cast<Etat*>(new Mort()));
         }
     }
 }
 
+//Sauvegarder la grille dans un fichier
 void Grille::sauvegarder(const std::string& chemin) const {
+
+    //Ouvre un fichier en écriture
     std::ofstream fichier(chemin);
-    if (fichier.is_open()) {
-        fichier << m << " " << n << "\n";
-        for (int i = 0; i < m; ++i) {
+
+
+    if (fichier.is_open()) { //Vérifie ouverture du fichier
+        fichier << m << " " << n << "\n"; //Ecriture des dimensions
+
+        //Parcours toutes les lignes
+        for (int i = 0; i < m; ++i) { 
+
+            //Parcours toutes les colonnes
             for (int j = 0; j < n; ++j) {
-                fichier << (matrice[i][j].estVivante() ? "1" : "0") << " ";
+                fichier << (matrice[i][j].estVivante() ? "1" : "0") << " "; //Ecrit 1 si vivant et 0 si mort
             }
-            fichier << "\n";
+            fichier << "\n"; // Ecris la ligne suivante
         }
-        fichier.close();
+        fichier.close(); //Ferme le fichier
     }
 }

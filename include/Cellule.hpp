@@ -16,7 +16,7 @@ private:
     std::unique_ptr<Etat> etat; // pointeur unique et intelligent contenant l'état de la cellule
 
 public:
-    Cellule(int pi, int pj, Etat* initialEtat); //Constructeur
+    Cellule(int i, int j, Etat* initialEtat); //Constructeur
     ~Cellule() = default; // Destructeur
 
     // Autoriser le déplacement pour les vecteurs
