@@ -1,38 +1,41 @@
 #ifndef CELLULE_HPP
 #define CELLULE_HPP
 
+//inclusion de la mémoire pour utiliser unique_ptr
 #include <memory>
-#include "Etat.hpp"
+#include "Etat.hpp" // inclusion de la classe etat
 
+//Remplace include pour éviter l'inclusion circulaire
 class Grille;
 class Regle;
 
 class Cellule {
 private:
-    int i;
-    int j;
-    std::unique_ptr<Etat> etat;
+    int i; //coordonnée de la ligne
+    int j; // coordonnée de la colonne
+    std::unique_ptr<Etat> etat; // pointeur unique et intelligent contenant l'état de la cellule
 
 public:
-    Cellule(int pi, int pj, Etat* initialEtat);
-    ~Cellule() = default;
+    Cellule(int pi, int pj, Etat* initialEtat); //Constructeur
+    ~Cellule() = default; // Destructeur
 
-    // Autoriser le déplacement (Move) pour les vecteurs
+    // Autoriser le déplacement pour les vecteurs
     Cellule(Cellule&&) noexcept = default;
     Cellule& operator=(Cellule&&) noexcept = default;
 
-    // Interdire la copie (car unique_ptr n'est pas copiable)
+    // Interdire la copie (unique_ptr n'est pas copiable)
     Cellule(const Cellule&) = delete;
     Cellule& operator=(const Cellule&) = delete;
 
+    //Getters pour les coordonnées
     int getI() const;
     int getJ() const;
     
-    void setEtat(Etat* nouvelEtat);
-    Etat* getEtat() const;
+    void setEtat(Etat* nouvelEtat); //Remplace l'état actuel de la cellule
+    Etat* getEtat() const; //Retourne un pointeur vers l'état actuel
 
-    bool estVivante() const;
-    void verifierEtat(const Grille& grille, int i, int j, Regle& regle);
+    bool estVivante() const; //Permet de connaitre l'etat de la cellule
+    void verifierEtat(const Grille& grille, int i, int j, Regle& regle); //Verification de l'état futur
 };
 
-#endif // CELLULE_HPP
+#endif
