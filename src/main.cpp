@@ -1,17 +1,22 @@
-#include <SFML/Graphics.hpp> //Inclusion pour l'interface graphique
-#include <memory> //Inclusion pour make_unique
-#include <iostream> //Inclusion pour afficher des messages
-#include <optional> //Inclusion pour l'interface graphique
-#include <fstream> //Inclusion pour récupérer les dimensions du fichier
+#include <SFML/Graphics.hpp>
+#include <memory>
+#include <iostream>
+#include <optional>
+#include <fstream>
+#include <filesystem>
+#include <limits>
+#include <string>
 
-//Inclusion des fichiers
+// Inclusion des fichiers
 #include "Jeu.hpp"
 #include "RegleConway.hpp"
 #include "Grille.hpp"
 #include "Cellule.hpp"
 
-const int cellSize = 10; //Taille d'une cellule en pixel
+const int cellSize = 10;
 
+
+// Lecture des dimensions du fichier
 bool lireDimensions(const std::string& nomFichier, int& lignes, int& colonnes) {
 
     std::ifstream fichier(nomFichier);
@@ -32,37 +37,47 @@ bool lireDimensions(const std::string& nomFichier, int& lignes, int& colonnes) {
 }
 
 
-//Fonction dessinant dans la grille
-void renderGrid(sf::RenderWindow &window, const Jeu &jeu) {
+// Dessin de la grille
+void renderGrid(sf::RenderWindow& window, const Jeu& jeu) {
 
-    //Efface l'affichage précédent
     window.clear(sf::Color::Black);
-    
-    //Crée un rectangle (cellule) avec un espace entre les cellules
-    sf::RectangleShape cell(sf::Vector2f(static_cast<float>(cellSize - 1), static_cast<float>(cellSize - 1)));
-    cell.setFillColor(sf::Color::White); // Définit les cellules blanhces
 
-    const Grille &grille = jeu.getGrille(); //Récupère la grille de jeu
+    sf::RectangleShape cell(
+        sf::Vector2f(
+            static_cast<float>(cellSize - 1),
+            static_cast<float>(cellSize - 1)
+        )
+    );
 
-    //Parcrout toutes les lignes
+    cell.setFillColor(sf::Color::White);
+
+    const Grille& grille = jeu.getGrille();
+
     for (int i = 0; i < grille.getM(); ++i) {
-        //Parcorut toutes les colonnes
+
         for (int j = 0; j < grille.getN(); ++j) {
 
-            //Vérifie si la cellule est vivante
             if (grille.getCellule(i, j).estVivante()) {
-                cell.setPosition({static_cast<float>(j * cellSize), static_cast<float>(i * cellSize)}); //Positionne la cellule
-                window.draw(cell);//Dessine la cellule
+
+                cell.setPosition({
+                    static_cast<float>(j * cellSize),
+                    static_cast<float>(i * cellSize)
+                });
+
+                window.draw(cell);
             }
         }
     }
-    window.display(); //Affichage dans la fenêtre
+
+    window.display();
 }
 
+
 // Lancement du mode graphique
-void lancerModeGraphique(const std::string& nomFichier, int t_max, int lignes, int colonnes) {
+void lancerModeGraphique(const std::string& nomFichier,int t_max,int lignes,int colonnes) {
 
     auto regle = std::make_unique<RegleConway>();
+
     Jeu jeu(lignes, colonnes, std::move(regle), t_max);
 
     jeu.chargerGrille(nomFichier);
@@ -85,19 +100,25 @@ void lancerModeGraphique(const std::string& nomFichier, int t_max, int lignes, i
                 window.close();
             }
 
-            if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+            if (const auto* keyPressed =
+                event->getIf<sf::Event::KeyPressed>()) {
 
                 if (keyPressed->code == sf::Keyboard::Key::Space) {
+
                     enPause = !enPause;
 
                     std::cout << (enPause
-                        ? "Simulation en Pause"
-                        : "Simulation en Cours...") << std::endl;
+                        ? "Simulation en pause."
+                        : "Simulation en cours...")
+                        << std::endl;
                 }
 
                 if (keyPressed->code == sf::Keyboard::Key::R) {
+
                     enPause = true;
-                    std::cout << "Simulation mise en pause." << std::endl;
+
+                    std::cout << "Simulation mise en pause."
+                              << std::endl;
                 }
             }
         }
@@ -112,82 +133,162 @@ void lancerModeGraphique(const std::string& nomFichier, int t_max, int lignes, i
     }
 }
 
-void lancerModeConsole(const std::string& nomFichier, int t_max, int lignes, int colonnes) {
+
+// Lancement du mode console
+void lancerModeConsole(const std::string& nomFichier,int t_max,int lignes,int colonnes) {
 
     auto regle = std::make_unique<RegleConway>();
+
     Jeu jeu(lignes, colonnes, std::move(regle), t_max);
 
+    // Chargement de la grille initiale
     jeu.chargerGrille(nomFichier);
-    jeu.executerModeConsole("resultats");
+
+    // Récupération du nom du fichier sans extension
+    std::filesystem::path cheminEntree(nomFichier);
+
+    std::string nomSortie =
+        cheminEntree.stem().string() + "_out";
+
+    // Création du chemin du dossier de sortie
+    std::filesystem::path dossierSortie =
+        cheminEntree.parent_path() / nomSortie;
+
+    // Exécution et sauvegarde des itérations
+    jeu.executerModeConsole(dossierSortie.string());
 }
+
 
 // Programme principal
 int main() {
 
     std::cout << "======================================" << std::endl;
-    std::cout << "          JEU DE LA VIE" << std::endl;
+    std::cout << "             JEU DE LA VIE" << std::endl;
     std::cout << "======================================" << std::endl;
 
     std::cout << "\nBienvenue dans le Jeu de la Vie !" << std::endl;
 
     std::string nomFichier;
-    std::cout << "\nNom du fichier de configuration : ";
-    std::cin >> nomFichier;
 
     int lignes;
     int colonnes;
-
-    if (!lireDimensions(nomFichier, lignes, colonnes)) {
-        return 1;
-    }
-
-    std::cout << "\nDimensions de la grille : "
-          << lignes << " x " << colonnes << std::endl;
-
     int t_max;
-
-    std::cout << "\nNombre maximal d'iterations : ";
-    std::cin >> t_max;
-
-    if (t_max <= 0) {
-        std::cout << "Erreur : le nombre d'iterations doit etre positif." << std::endl;
-        return 1;
-    }
-
     int choix;
+    char changerFichier;
 
+    // Boucle principale : permet de changer de fichier
     do {
-        std::cout << "\n========== CHOIX DU MODE ==========" << std::endl;
-        std::cout << "1. Mode Console" << std::endl;
-        std::cout << "2. Mode Graphique" << std::endl;
-        std::cout << "0. Quitter le jeu" << std::endl;
-        std::cout << "==================================" << std::endl;
 
-        std::cout << "Votre choix : ";
-        std::cin >> choix;
+        // Demande du fichier
+        std::cout << "\nNom du fichier de configuration : ";
 
-        switch (choix) {
+        std::getline(std::cin >> std::ws, nomFichier);
 
-            case 1:
-                std::cout << "\nLancement du mode Console..." << std::endl;
-                lancerModeConsole(nomFichier, t_max, lignes, colonnes);
-                break;
-
-            case 2:
-                std::cout << "\nLancement du mode Graphique..." << std::endl;
-                lancerModeGraphique(nomFichier,t_max, lignes, colonnes);
-                break;
-
-            case 0:
-                std::cout << "\nFermeture du Jeu de la Vie. Au revoir !" << std::endl;
-                break;
-
-            default:
-                std::cout << "\nChoix invalide. Veuillez recommencer." << std::endl;
-                break;
+        // Lecture des dimensions
+        if (!lireDimensions(nomFichier, lignes, colonnes)) {
+            std::cout << "Impossible de charger ce fichier." << std::endl;
+            continue;
         }
 
-    } while (choix != 0);
+        std::cout << "\nDimensions de la grille : "
+                  << lignes << " x " << colonnes << std::endl;
+
+
+        // Demande du nombre d'itérations
+        do {
+
+            std::cout << "\nNombre maximal d'iterations : ";
+
+            if (!(std::cin >> t_max)) {
+
+                std::cout << "Erreur : veuillez saisir un nombre entier."<< std::endl;
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(),'\n');
+                t_max = 0;
+            }
+
+            if (t_max <= 0) {
+                std::cout << "Erreur : le nombre d'iterations doit etre positif."
+                          << std::endl;
+            }
+
+        } while (t_max <= 0);
+
+
+        // Choix du mode
+        do {
+
+            std::cout << "\n========== CHOIX DU MODE =========="
+                      << std::endl;
+
+            std::cout << "1. Mode Console" << std::endl;
+            std::cout << "2. Mode Graphique" << std::endl;
+            std::cout << "0. Quitter le jeu" << std::endl;
+
+            std::cout << "===================================" << std::endl;
+
+            std::cout << "Votre choix : ";
+
+            if (!(std::cin >> choix)) {
+
+                std::cout << "Erreur : veuillez saisir un nombre."<< std::endl;
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(),'\n');
+
+                choix = -1;
+                continue;
+            }
+
+            switch (choix) {
+
+                case 1:
+
+                    std::cout << "\nLancement du mode Console..."<< std::endl;
+                    lancerModeConsole(nomFichier, t_max, lignes, colonnes);
+                    break;
+
+
+                case 2:
+
+                    std::cout << "\nLancement du mode Graphique..."<< std::endl;
+                    lancerModeGraphique(nomFichier, t_max, lignes, colonnes);
+                    break;
+
+
+                case 0:
+
+                    std::cout << "\nFermeture du Jeu de la Vie. Au revoir !"<< std::endl;
+                    return 0;
+
+
+                default:
+
+                    std::cout << "\nChoix invalide. Veuillez recommencer." << std::endl;
+                    break;
+            }
+
+        } while (choix != 1 && choix != 2);
+
+
+        //  Demande si l'utilisateur souhaite changer de fichier
+        std::cout << "\nSouhaitez-vous changer de fichier ? (o/n) : ";
+
+        std::cin >> changerFichier;
+
+        while (changerFichier != 'o' &&
+               changerFichier != 'O' &&
+               changerFichier != 'n' &&
+               changerFichier != 'N') {
+
+            std::cout << "Reponse invalide. Saisissez o ou n : ";
+            std::cin >> changerFichier;
+        }
+
+    } while (changerFichier == 'o' || changerFichier == 'O');
+
+
+    std::cout << "\nFermeture du Jeu de la Vie. Au revoir !"
+              << std::endl;
 
     return 0;
 }
