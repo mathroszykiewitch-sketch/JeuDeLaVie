@@ -7,7 +7,7 @@ stateDiagram-v2
     Initialisation : Démarrer le jeu
 
     Initialisation --> Detection 
-    Detection : Fichier detecté ?
+    Detection : Choisir le fichier
     Detection --> LectureEntree : Oui
     LectureEntree : Lire le fichier
     Detection --> Detection : Non

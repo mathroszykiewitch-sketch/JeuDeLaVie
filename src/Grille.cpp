@@ -106,25 +106,18 @@ void Grille::appliquerMiseAJour() {
     }
 }
 
-//Sauvegarder la grille dans un fichier
 void Grille::sauvegarder(const std::string& chemin) const {
 
-    //Ouvre un fichier en écriture
     std::ofstream fichier(chemin);
 
+    fichier << m << " " << n << "\n";
 
-    if (fichier.is_open()) { //Vérifie ouverture du fichier
-        fichier << m << " " << n << "\n"; //Ecriture des dimensions
-
-        //Parcours toutes les lignes
-        for (int i = 0; i < m; ++i) { 
-
-            //Parcours toutes les colonnes
-            for (int j = 0; j < n; ++j) {
-                fichier << (matrice[i][j].estVivante() ? "1" : "0") << " "; //Ecrit 1 si vivant et 0 si mort
-            }
-            fichier << "\n"; // Ecris la ligne suivante
+    for (int i = 0; i < m; ++i) {
+        for (int j = 0; j < n; ++j) {
+            fichier << (matrice[i][j].estVivante() ? "1" : "0") << " ";
         }
-        fichier.close(); //Ferme le fichier
+        fichier << "\n";
     }
+
+    fichier.close();
 }
