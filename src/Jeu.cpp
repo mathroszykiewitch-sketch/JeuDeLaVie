@@ -9,8 +9,7 @@
 #include <chrono> // Inclusion pour gérer le temps
 
 //Constructeur
-Jeu::Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max) {
-    this->grille = Grille(m, n);
+Jeu::Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max) : grille(m, n) {
     this->regle = std::move(regleInitiale);
     this->t = 0;
     this->t_max = t_max;
