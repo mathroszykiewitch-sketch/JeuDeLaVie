@@ -83,6 +83,23 @@ void renderGrid(sf::RenderWindow& window, const Jeu& jeu) {
     window.display();
 }
 
+void dessinerTexte(
+    sf::RenderWindow& window,
+    const sf::Font& font,
+    const std::string& contenu,
+    unsigned int taille,
+    float x,
+    float y,
+    sf::Color couleur = sf::Color::White
+) {
+    sf::Text texte(font, contenu, taille);
+
+    texte.setPosition({x, y});
+    texte.setFillColor(couleur);
+
+    window.draw(texte);
+}
+
 
 // Lancement du mode graphique
 void lancerModeGraphique(
@@ -90,7 +107,20 @@ void lancerModeGraphique(
     int t_max,
     int lignes,
     int colonnes
-) {
+
+    const int cellSize = 10;
+    const int largeurPanneau = 260;
+
+    const unsigned int largeurFenetre =
+    colonnes * cellSize + largeurPanneau;
+
+    const unsigned int hauteurFenetre =
+    std::max(lignes * cellSize, 500);
+
+    sf::RenderWindow window(
+        sf::VideoMode({largeurFenetre, hauteurFenetre}),
+        "Jeu de la Vie - Conway"
+    );
 
     // Création de la règle de Conway
     auto regle = std::make_unique<RegleConway>();
@@ -111,7 +141,16 @@ void lancerModeGraphique(
     );
 
     // Limitation du nombre d'images par seconde
+    window.setVerticalSyncEnabled(false);
     window.setFramerateLimit(60);
+
+    sf::Font font;
+
+    if (!font.openFromFile("fonts/arial.ttf")) {
+        std::cerr << "Erreur : impossible de charger la police."
+                  << std::endl;
+        return;
+    }
 
     // La simulation démarre automatiquement
     bool enPause = false;
@@ -124,6 +163,75 @@ void lancerModeGraphique(
 
     // Boucle principale
     while (window.isOpen()) {
+
+        float panneauX = colonnes * cellSize;
+
+        // Fond du panneau
+        sf::RectangleShape panneau(
+            sf::Vector2f(
+                static_cast<float>(largeurPanneau),
+                static_cast<float>(hauteurFenetre)
+            )
+        );
+
+        panneau.setPosition({panneauX, 0});
+        panneau.setFillColor(sf::Color(32, 35, 42));
+
+        window.draw(panneau);
+
+        // Titre
+        dessinerTexte(window, font,"COMMANDES", 25, panneauX + 20, 25, sf::Color(100, 220, 140));
+
+        // Séparateur
+        sf::RectangleShape separateur(sf::Vector2f(220, 2));
+
+        separateur.setPosition({panneauX + 20, 65});
+        separateur.setFillColor(sf::Color(100, 220, 140));
+
+        window.draw(separateur);
+
+        // Raccourcis clavier
+        dessinerTexte(window, font, "ESPACE", 16, panneauX + 20, 95, sf::Color(100, 220, 140));
+
+        dessinerTexte(window, font, "Pause / Reprendre", 14, panneauX + 20, 120);
+
+        dessinerTexte(window, font, "FLECHE DROITE", 16, panneauX + 20, 165, sf::Color(100, 220, 140));
+
+        dessinerTexte(window, font, "Generation suivante", 14, panneauX + 20, 190);
+
+        dessinerTexte(window, font, "FLECHE HAUT", 16, panneauX + 20, 235, sf::Color(100, 220, 140));
+
+        dessinerTexte(window, font, "Accelerer", 14, panneauX + 20, 260);
+
+        dessinerTexte(window, font, "FLECHE BAS", 16, panneauX + 20, 305, sf::Color(100, 220, 140));
+
+        dessinerTexte(window, font, "Ralentir", 14, panneauX + 20, 330);
+
+        dessinerTexte(window, font, "R", 16, panneauX + 20, 375, sf::Color(100, 220, 140));
+
+        dessinerTexte(window, font, "Reinitialiser", 14, panneauX + 20, 400);
+
+        dessinerTexte(window, font, "ECHAP", 16, panneauX + 20, 445, sf::Color(100, 220, 140));
+
+        dessinerTexte(window, font, "Quitter", 14, panneauX + 20, 470);
+
+        dessinerTexte(window, font, "ETAT", 18, panneauX + 20, 520, sf::Color(100, 220, 140));
+
+        std::string etatSimulation;
+
+        if (simulationTerminee) {
+            etatSimulation = "Stable / Terminee";
+        }
+        else if (enPause) {
+            etatSimulation = "En pause";
+        }
+        else {
+            etatSimulation = "En cours";
+        }
+
+        dessinerTexte(window, font, etatSimulation, 15, panneauX + 20, 550);
+
+        dessinerTexte(window,font,"Vitesse : " + std::to_string(intervalleMs) + " ms", 15, panneauX + 20, 590);
 
         // Gestion des événements
         while (const std::optional<sf::Event> event = window.pollEvent()) {
