@@ -15,7 +15,7 @@
 #include "InterfaceConsole.hpp"
 
 // Methode lisant les dimensions de la matrice
-bool lireDimensions(const std::string& nomFichier,int& lignes,int& colonnes) {
+bool lireDimensions(const std::string& nomFichier,int& l,int& c) {
 
     std::ifstream fichier(nomFichier);
 
@@ -24,7 +24,7 @@ bool lireDimensions(const std::string& nomFichier,int& lignes,int& colonnes) {
         return false;
     }
 
-    if (!(fichier >> lignes >> colonnes) || lignes <= 0 || colonnes <= 0) {
+    if (!(fichier >> l >> c) || l <= 0 || c <= 0) {
         std::cerr << "Erreur : dimensions invalides." << std::endl;
         return false;
     }
@@ -32,9 +32,9 @@ bool lireDimensions(const std::string& nomFichier,int& lignes,int& colonnes) {
 }
 
 // Création d'un objet jeu'
-std::unique_ptr<Jeu> creerJeu(const std::string& nomFichier, int lignes, int colonnes, int t_max) {
+std::unique_ptr<Jeu> creerJeu(const std::string& nomFichier, int l, int c, int t_max) {
 
-    auto jeu = std::make_unique<Jeu>( lignes, colonnes, std::make_unique<RegleConway>(), t_max);
+    auto jeu = std::make_unique<Jeu>( l, c, std::make_unique<RegleConway>(), t_max);
 
     // Vérification du chargement de la grille
     if (!GestionFichier::chargerGrille(jeu->getGrille(), nomFichier)) {
@@ -44,10 +44,10 @@ std::unique_ptr<Jeu> creerJeu(const std::string& nomFichier, int lignes, int col
 }
 
 // Graphique
-void lancerModeGraphique(const std::string& nomFichier, int t_max, int lignes, int colonnes) {
+void lancerModeGraphique(const std::string& nomFichier, int t_max, int l, int c) {
 
     // Crée le jeu et charge sa grille
-    auto jeu = creerJeu(nomFichier, lignes, colonnes, t_max);
+    auto jeu = creerJeu(nomFichier, l, c, t_max);
 
     if (!jeu) {
         return;
@@ -59,10 +59,10 @@ void lancerModeGraphique(const std::string& nomFichier, int t_max, int lignes, i
 }
 
 // Console
-void lancerModeConsole(const std::string& nomFichier, int t_max, int lignes, int colonnes) {
+void lancerModeConsole(const std::string& nomFichier, int t_max, int l, int c) {
 
     // Crée le jeu et charge sa grille
-    auto jeu = creerJeu(nomFichier, lignes, colonnes, t_max);
+    auto jeu = creerJeu(nomFichier, l, c, t_max);
 
     if (!jeu) {
         return;
@@ -78,111 +78,129 @@ void lancerModeConsole(const std::string& nomFichier, int t_max, int lignes, int
     interface.lancer();
 }
 
-int main() {
+int main(int argc, char* argv[]) {
 
-    std::cout << "_____________________________________" << std::endl;
-    std::cout << "             JEU DE LA VIE"            << std::endl;
-    std::cout << "_____________________________________"<< std::endl;
+    // Vérification du nombre d'arguments
+    if (argc > 2) {std::cerr << "Utilisation : " << argv[0] << " [nom_fichier]" << std::endl;
+        return 1;
+    }
+
+    std::cout << "____________________________________" << std::endl;
+    std::cout << "          JEU DE LA VIE             " << std::endl;
+    std::cout << "____________________________________" << std::endl;
 
     std::string nomFichier;
-
     int lignes = 0;
     int colonnes = 0;
     int t_max = 0;
     int choix = -1;
+
     char changerFichier = 'o';
 
-    do {
-        // Importer le fichier 
-        std::cout << "\nNom du fichier de configuration : ";
-        std::getline(std::cin >> std::ws, nomFichier);
+    // Indique si un fichier a été fourni en argument
+    bool utiliserArgument = (argc == 2);
 
-        if (!lireDimensions(nomFichier, lignes, colonnes)) {
-            continue;
+    do {
+        // Choix du fichier
+        if (utiliserArgument) {
+            nomFichier = argv[1];
+            utiliserArgument = false;
+
+            std::cout << "\nFichier fourni : " << nomFichier << std::endl;
+
+        } else {
+            std::cout << "\nEntrez le nom du fichier : ";
+            std::getline(std::cin >> std::ws, nomFichier);
         }
 
-        std::cout<< "\nDimensions de la grille : "<< lignes << " x " << colonnes << std::endl;
+        // Vérification du fichier et récupération des dimensions
+        if (!lireDimensions(nomFichier, lignes, colonnes)) {
 
+            std::cerr << "Impossible de charger ce fichier." << std::endl;
+
+            // Si le fichier venait de la ligne de commande
+            if (argc == 2 && nomFichier == argv[1]) {
+                return 1;
+            }
+            continue;
+        }
+        std::cout << "\nDimensions de la grille : " << lignes << " lignes et " << colonnes << " colonnes." << std::endl;
+
+        // Demande du nombre maximal d'itérations
         do {
-            // Compter les itérations
+
             std::cout << "\nNombre maximal d'iterations : ";
 
             if (!(std::cin >> t_max)) {
 
-                std::cout << "Erreur : veuillez saisir un entier." << std::endl;
-                std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(),'\n');
+                std::cout << "Veuillez entrer un nombre entier." << std::endl;
 
+                std::cin.clear();
+                std::cin.ignore( std::numeric_limits<std::streamsize>::max(), '\n');
                 t_max = 0;
             }
-
-            if (t_max <= 0) {
-
+            else if (t_max <= 0) {
                 std::cout << "Le nombre d'iterations doit etre positif." << std::endl;
             }
         } while (t_max <= 0);
 
+        // Choix du mode de fonctionnement
         do {
-            // Choix du mode
-            std::cout << "\n__________ CHOIX DU MODE __________" << std::endl;
-
-            std::cout << "1. Mode Console" << std::endl;
-            std::cout << "2. Mode Graphique" << std::endl;
-            std::cout << "0. Quitter le jeu" << std::endl;
-
-            std::cout << "_____________________________________" << std::endl;
+            std::cout << "\n_________ MENU _________" << std::endl;
+            std::cout << "1 - Mode console" << std::endl;
+            std::cout << "2 - Mode graphique" << std::endl;
+            std::cout << "0 - Quitter" << std::endl;
             std::cout << "Votre choix : ";
 
             if (!(std::cin >> choix)) {
 
-                std::cout << "Erreur : veuillez saisir un nombre." << std::endl;
+                std::cout << "Veuillez entrer un nombre valide." << std::endl;
                 std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cin.ignore( std::numeric_limits<std::streamsize>::max(), '\n');
 
                 choix = -1;
-                continue;
+            }
+            else if (choix < 0 || choix > 2) {
+
+                std::cout << "Choix invalide." << std::endl;
             }
 
-            switch (choix) {
+        } while (choix < 0 || choix > 2);
 
-                case 1:
-                    // Mode Console
-                    lancerModeConsole(nomFichier, t_max, lignes, colonnes);
-                    break;
+        // Exécution du mode choisi
+        switch (choix) {
 
-                case 2:
-                    // Mode Graphique
-                    lancerModeGraphique(nomFichier, t_max, lignes, colonnes);
-                    break;
+            case 1:
+                lancerModeConsole(nomFichier, lignes, colonnes, t_max);
+                break;
 
-                case 0:
-                    // Fermeture
-                    std::cout << "\nFermeture du Jeu de la Vie." << std::endl;
-                    return 0;
+            case 2:
+                lancerModeGraphique(nomFichier, lignes, colonnes, t_max);
+                break;
 
-                default:
-
-                    std::cout << "\nChoix invalide." << std::endl;
-                    break;
-            }
-
-        } while (choix != 1 && choix != 2 && choix != 0);
-        if (choix == 0) {
-            break;
+            case 0:
+                std::cout << "\nFermeture du programme." << std::endl;
+                break;
         }
 
-        // Changement de fichier
-        std::cout << "\nSouhaitez-vous changer de fichier ? (o/n) : ";
-        std::cin >> changerFichier;
+        if (choix != 0) {
 
-        while (changerFichier != 'o' && changerFichier != 'O' && changerFichier != 'n' && changerFichier != 'N') {
+            do {
 
-            std::cout << "Reponse invalide. Saisissez o ou n : ";
-            std::cin >> changerFichier;
+                std::cout << "\nVoulez-vous charger un autre fichier ? (o/n) : ";
+                std::cin >> changerFichier;
+
+                if (changerFichier != 'o' && changerFichier != 'O' && changerFichier != 'n' && changerFichier != 'N') {
+
+                    std::cout << "Veuillez repondre par o ou n." << std::endl;
+                }
+
+            } while (changerFichier != 'o' && changerFichier != 'O' && changerFichier != 'n' && changerFichier != 'N');
         }
 
-    } while (changerFichier == 'o' || changerFichier == 'O');
+    } while ((changerFichier == 'o' || changerFichier == 'O') && choix != 0);
 
-    std::cout<< "\nFermeture du Jeu de la Vie. Au revoir !"<< std::endl;
+    std::cout << "\nMerci d'avoir joue au Jeu de la Vie !" << std::endl;
+
     return 0;
 }
