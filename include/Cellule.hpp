@@ -22,7 +22,7 @@ public:
     Cellule(Cellule&&) noexcept = default;
     Cellule& operator=(Cellule&&) noexcept = default;
 
-    // Interdire la copie (unique_ptr n'est pas copiable)
+    // Interdire la copie 
     Cellule(const Cellule&) = delete;
     Cellule& operator=(const Cellule&) = delete;
 
