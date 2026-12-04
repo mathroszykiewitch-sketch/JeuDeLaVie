@@ -1,3 +1,4 @@
+
 #include <SFML/Graphics.hpp>
 #include <memory>
 #include <iostream>
@@ -6,92 +7,43 @@
 #include <filesystem>
 #include <limits>
 #include <string>
-#include <chrono>
 #include <algorithm>
 
-// Inclusion des fichiers
 #include "Jeu.hpp"
 #include "RegleConway.hpp"
 #include "Grille.hpp"
 #include "Cellule.hpp"
 
-const int cellSize = 10;
+constexpr int cellSize = 15;
+constexpr int largeurPanneau = 260;
 
+// =====================================================
+// LECTURE DES DIMENSIONS
+// =====================================================
 
-// Lecture des dimensions du fichier
 bool lireDimensions(const std::string& nomFichier, int& lignes, int& colonnes) {
-
     std::ifstream fichier(nomFichier);
 
     if (!fichier.is_open()) {
-        std::cerr << "Erreur : impossible d'ouvrir le fichier." << std::endl;
+        std::cerr << "Erreur : impossible d'ouvrir le fichier."<< std::endl;
         return false;
     }
 
     fichier >> lignes >> colonnes;
 
     if (!fichier || lignes <= 0 || colonnes <= 0) {
-        std::cerr << "Erreur : dimensions invalides." << std::endl;
+        std::cerr << "Erreur : dimensions invalides."<< std::endl;
         return false;
     }
 
     return true;
 }
 
+// =====================================================
+// AFFICHAGE DU TEXTE
+// =====================================================
 
-// Dessin de la grille
-void renderGrid(sf::RenderWindow& window, const Jeu& jeu) {
-
-    window.clear(sf::Color(25, 25, 30));
-
-    sf::RectangleShape cell(
-        sf::Vector2f(
-            static_cast<float>(cellSize - 1),
-            static_cast<float>(cellSize - 1)
-        )
-    );
-
-    const Grille& grille = jeu.getGrille();
-
-    for (int i = 0; i < grille.getM(); ++i) {
-
-        for (int j = 0; j < grille.getN(); ++j) {
-
-            if (grille.getCellule(i, j).estVivante()) {
-
-                cell.setPosition({
-                    static_cast<float>(j * cellSize),
-                    static_cast<float>(i * cellSize)
-                });
-
-                cell.setFillColor(sf::Color(100, 220, 140));
-
-            } else {
-
-                cell.setFillColor(sf::Color(40, 40, 48));
-            }
-
-            cell.setPosition({
-                static_cast<float>(j * cellSize),
-                static_cast<float>(i * cellSize)
-            });
-
-            window.draw(cell);
-        }
-    }
-
-    window.display();
-}
-
-void dessinerTexte(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    const std::string& contenu,
-    unsigned int taille,
-    float x,
-    float y,
-    sf::Color couleur = sf::Color::White
-) {
+void dessinerTexte(sf::RenderWindow& window, const sf::Font& font, const std::string& contenu, unsigned int taille, float x, float y, sf::Color couleur = sf::Color::White) {
     sf::Text texte(font, contenu, taille);
 
     texte.setPosition({x, y});
@@ -100,50 +52,195 @@ void dessinerTexte(
     window.draw(texte);
 }
 
+// =====================================================
+// AFFICHAGE DE LA GRILLE
+// =====================================================
 
-// Lancement du mode graphique
+void renderGrid(
+    sf::RenderWindow& window,
+    const Jeu& jeu
+) {
+    const Grille& grille = jeu.getGrille();
+
+    sf::RectangleShape cellule(
+        sf::Vector2f(
+            static_cast<float>(cellSize - 1),
+            static_cast<float>(cellSize - 1)
+        )
+    );
+
+    for (int i = 0; i < grille.getM(); ++i) {
+
+        for (int j = 0; j < grille.getN(); ++j) {
+
+            cellule.setPosition({
+                static_cast<float>(j * cellSize),
+                static_cast<float>(i * cellSize)
+            });
+
+            if (grille.getCellule(i, j).estVivante()) {
+                cellule.setFillColor(
+                    sf::Color(100, 220, 140)
+                );
+            }
+            else {
+                cellule.setFillColor(
+                    sf::Color(40, 40, 48)
+                );
+            }
+
+            window.draw(cellule);
+        }
+    }
+}
+
+// =====================================================
+// AFFICHAGE DU PANNEAU DE COMMANDES
+// =====================================================
+
+void renderPanneau(sf::RenderWindow& window, const sf::Font& font, float panneauX, unsigned int hauteurFenetre, bool enPause, bool simulationTerminee, int intervalleMs) {
+    // Fond
+    sf::RectangleShape panneau(
+        sf::Vector2f(
+            static_cast<float>(largeurPanneau),
+            static_cast<float>(hauteurFenetre)
+        )
+    );
+
+    panneau.setPosition({panneauX, 0});
+    panneau.setFillColor(sf::Color(32, 35, 42));
+
+    window.draw(panneau);
+
+    // Titre
+    dessinerTexte(window, font, "COMMANDES", 25, panneauX + 20, 25, sf::Color(100, 220, 140));
+
+    // Séparateur
+    sf::RectangleShape separateur(
+        sf::Vector2f(220, 2)
+    );
+
+    separateur.setPosition({panneauX + 20, 65});
+    separateur.setFillColor(sf::Color(100, 220, 140));
+
+    window.draw(separateur);
+
+    // Commandes
+    dessinerTexte(window, font, "ESPACE", 16,
+        panneauX + 20, 95, sf::Color(100, 220, 140));
+
+    dessinerTexte(window, font, "Pause / Reprendre", 14,
+        panneauX + 20, 120);
+
+    dessinerTexte(window, font, "FLECHE DROITE", 16,
+        panneauX + 20, 165, sf::Color(100, 220, 140));
+
+    dessinerTexte(window, font, "Generation suivante", 14,
+        panneauX + 20, 190);
+
+    dessinerTexte(window, font, "FLECHE HAUT", 16,
+        panneauX + 20, 235, sf::Color(100, 220, 140));
+
+    dessinerTexte(window, font, "Accelerer", 14,
+        panneauX + 20, 260);
+
+    dessinerTexte(window, font, "FLECHE BAS", 16,
+        panneauX + 20, 305, sf::Color(100, 220, 140));
+
+    dessinerTexte(window, font, "Ralentir", 14,
+        panneauX + 20, 330);
+
+    dessinerTexte(window, font, "R", 16,
+        panneauX + 20, 375, sf::Color(100, 220, 140));
+
+    dessinerTexte(window, font, "Reinitialiser", 14,
+        panneauX + 20, 400);
+
+    dessinerTexte(window, font, "ECHAP", 16,
+        panneauX + 20, 445, sf::Color(100, 220, 140));
+
+    dessinerTexte(window, font, "Quitter", 14,
+        panneauX + 20, 470);
+
+    // État de la simulation
+    dessinerTexte(
+        window,
+        font,
+        "ETAT",
+        18,
+        panneauX + 20,
+        520,
+        sf::Color(100, 220, 140)
+    );
+
+    std::string etat;
+
+    if (simulationTerminee) {
+        etat = "Terminee";
+    }
+    else if (enPause) {
+        etat = "En pause";
+    }
+    else {
+        etat = "En cours";
+    }
+
+    dessinerTexte(
+        window,
+        font,
+        etat,
+        15,
+        panneauX + 20,
+        550
+    );
+
+    // Vitesse
+    dessinerTexte(
+        window,
+        font,
+        "Intervalle : " + std::to_string(intervalleMs) + " ms",
+        14,
+        panneauX + 20,
+        590
+    );
+}
+
+// =====================================================
+// MODE GRAPHIQUE
+// =====================================================
+
 void lancerModeGraphique(
     const std::string& nomFichier,
     int t_max,
     int lignes,
     int colonnes
+) {
+    // Dimensions de la fenêtre
+    const unsigned int largeurGrille =
+        static_cast<unsigned int>(colonnes * cellSize);
 
-    const int cellSize = 10;
-    const int largeurPanneau = 260;
+    const unsigned int hauteurGrille =
+        static_cast<unsigned int>(lignes * cellSize);
 
     const unsigned int largeurFenetre =
-    colonnes * cellSize + largeurPanneau;
+        largeurGrille + largeurPanneau;
 
     const unsigned int hauteurFenetre =
-    std::max(lignes * cellSize, 500);
+        std::max(hauteurGrille, 620u);
 
+    // Création de la fenêtre
     sf::RenderWindow window(
-        sf::VideoMode({largeurFenetre, hauteurFenetre}),
+        sf::VideoMode({
+            largeurFenetre,
+            hauteurFenetre
+        }),
         "Jeu de la Vie - Conway"
     );
 
-    // Création de la règle de Conway
-    auto regle = std::make_unique<RegleConway>();
-
-    // Création du jeu
-    Jeu jeu(lignes, colonnes, std::move(regle), t_max);
-
-    // Chargement de la grille initiale
-    jeu.chargerGrille(nomFichier);
-
-    // Création de la fenêtre SFML
-    sf::RenderWindow window(
-        sf::VideoMode({
-            static_cast<unsigned int>(colonnes * cellSize),
-            static_cast<unsigned int>(lignes * cellSize)
-        }),
-        "Jeu de la Vie - Mode Graphique"
-    );
-
-    // Limitation du nombre d'images par seconde
-    window.setVerticalSyncEnabled(false);
     window.setFramerateLimit(60);
+    window.setVerticalSyncEnabled(false);
 
+    // Chargement de la police
     sf::Font font;
 
     if (!font.openFromFile("fonts/arial.ttf")) {
@@ -152,138 +249,109 @@ void lancerModeGraphique(
         return;
     }
 
-    // La simulation démarre automatiquement
-    bool enPause = false;
-
-    // Intervalle entre deux générations (en millisecondes)
-    int intervalleMs = 100;
-
-    // Horloge permettant de contrôler la vitesse
-    sf::Clock horloge;
-
-    // Boucle principale
-    while (window.isOpen()) {
-
-        float panneauX = colonnes * cellSize;
-
-        // Fond du panneau
-        sf::RectangleShape panneau(
-            sf::Vector2f(
-                static_cast<float>(largeurPanneau),
-                static_cast<float>(hauteurFenetre)
-            )
+    // Création du jeu
+    auto creerJeu = [&]() {
+        auto nouveauJeu = std::make_unique<Jeu>(
+            lignes,
+            colonnes,
+            std::make_unique<RegleConway>(),
+            t_max
         );
 
-        panneau.setPosition({panneauX, 0});
-        panneau.setFillColor(sf::Color(32, 35, 42));
+        nouveauJeu->chargerGrille(nomFichier);
 
-        window.draw(panneau);
+        return nouveauJeu;
+    };
 
-        // Titre
-        dessinerTexte(window, font,"COMMANDES", 25, panneauX + 20, 25, sf::Color(100, 220, 140));
+    std::unique_ptr<Jeu> jeu = creerJeu();
 
-        // Séparateur
-        sf::RectangleShape separateur(sf::Vector2f(220, 2));
+    // Paramètres de simulation
+    bool enPause = false;
+    bool simulationTerminee = jeu->estTermine();
 
-        separateur.setPosition({panneauX + 20, 65});
-        separateur.setFillColor(sf::Color(100, 220, 140));
+    int intervalleMs = 100;
 
-        window.draw(separateur);
+    sf::Clock horloge;
 
-        // Raccourcis clavier
-        dessinerTexte(window, font, "ESPACE", 16, panneauX + 20, 95, sf::Color(100, 220, 140));
+    const float panneauX =
+        static_cast<float>(largeurGrille);
 
-        dessinerTexte(window, font, "Pause / Reprendre", 14, panneauX + 20, 120);
+    // =================================================
+    // BOUCLE PRINCIPALE
+    // =================================================
 
-        dessinerTexte(window, font, "FLECHE DROITE", 16, panneauX + 20, 165, sf::Color(100, 220, 140));
+    while (window.isOpen()) {
 
-        dessinerTexte(window, font, "Generation suivante", 14, panneauX + 20, 190);
+        // ---------------------------------------------
+        // GESTION DES ÉVÉNEMENTS
+        // ---------------------------------------------
 
-        dessinerTexte(window, font, "FLECHE HAUT", 16, panneauX + 20, 235, sf::Color(100, 220, 140));
+        while (const std::optional<sf::Event> event =
+            window.pollEvent()) {
 
-        dessinerTexte(window, font, "Accelerer", 14, panneauX + 20, 260);
-
-        dessinerTexte(window, font, "FLECHE BAS", 16, panneauX + 20, 305, sf::Color(100, 220, 140));
-
-        dessinerTexte(window, font, "Ralentir", 14, panneauX + 20, 330);
-
-        dessinerTexte(window, font, "R", 16, panneauX + 20, 375, sf::Color(100, 220, 140));
-
-        dessinerTexte(window, font, "Reinitialiser", 14, panneauX + 20, 400);
-
-        dessinerTexte(window, font, "ECHAP", 16, panneauX + 20, 445, sf::Color(100, 220, 140));
-
-        dessinerTexte(window, font, "Quitter", 14, panneauX + 20, 470);
-
-        dessinerTexte(window, font, "ETAT", 18, panneauX + 20, 520, sf::Color(100, 220, 140));
-
-        std::string etatSimulation;
-
-        if (simulationTerminee) {
-            etatSimulation = "Stable / Terminee";
-        }
-        else if (enPause) {
-            etatSimulation = "En pause";
-        }
-        else {
-            etatSimulation = "En cours";
-        }
-
-        dessinerTexte(window, font, etatSimulation, 15, panneauX + 20, 550);
-
-        dessinerTexte(window,font,"Vitesse : " + std::to_string(intervalleMs) + " ms", 15, panneauX + 20, 590);
-
-        // Gestion des événements
-        while (const std::optional<sf::Event> event = window.pollEvent()) {
-
-            // Fermeture de la fenêtre
             if (event->is<sf::Event::Closed>()) {
                 window.close();
             }
 
-            // Gestion du clavier
-            if (const auto* keyPressed =
+            if (const auto* touche =
                 event->getIf<sf::Event::KeyPressed>()) {
 
-                switch (keyPressed->code) {
+                switch (touche->code) {
 
-                    // Pause / Reprise
+                    // PAUSE / REPRISE
                     case sf::Keyboard::Key::Space:
 
-                        enPause = !enPause;
+                        if (!simulationTerminee) {
+                            enPause = !enPause;
+                            horloge.restart();
+                        }
+
+                        break;
+
+                    // GÉNÉRATION SUIVANTE
+                    case sf::Keyboard::Key::Right:
+
+                        if (enPause && !simulationTerminee) {
+
+                            jeu->executerTour();
+
+                            simulationTerminee =
+                                jeu->estTermine();
+                        }
+
+                        break;
+
+                    // ACCÉLÉRER
+                    case sf::Keyboard::Key::Up:
+
+                        intervalleMs =
+                            std::max(20, intervalleMs - 20);
+
+                        break;
+
+                    // RALENTIR
+                    case sf::Keyboard::Key::Down:
+
+                        intervalleMs =
+                            std::min(1000, intervalleMs + 20);
+
+                        break;
+
+                    // RÉINITIALISER
+                    case sf::Keyboard::Key::R:
+
+                        jeu = creerJeu();
+
+                        simulationTerminee =
+                            jeu->estTermine();
+
+                        enPause = false;
 
                         horloge.restart();
 
-                        std::cout << (enPause
-                            ? "Simulation en pause."
-                            : "Simulation reprise.")
-                            << std::endl;
-
                         break;
 
-                    // Accélération
-                    case sf::Keyboard::Key::Up:
-
-                        intervalleMs = std::max(20, intervalleMs - 20);
-
-                        std::cout << "Vitesse : "
-                                  << intervalleMs << " ms"
-                                  << std::endl;
-
-                        break;
-
-                    // Ralentissement
-                    case sf::Keyboard::Key::Down:
-
-                        intervalleMs = std::min(1000, intervalleMs + 20);
-
-                        std::cout << "Vitesse : "
-                                  << intervalleMs << " ms"
-                                  << std::endl;
-
-                        break;
-
-                    // Fermeture avec Echap
+                    // QUITTER
                     case sf::Keyboard::Key::Escape:
 
                         window.close();
@@ -296,123 +364,200 @@ void lancerModeGraphique(
             }
         }
 
-        // Exécution d'une génération
-        if (!enPause && !jeu.estTermine()) {
+        // ---------------------------------------------
+        // EXÉCUTION DE LA SIMULATION
+        // ---------------------------------------------
 
-            if (horloge.getElapsedTime().asMilliseconds() >= intervalleMs) {
+        if (!enPause && !simulationTerminee) {
 
-                jeu.executerTour();
+            if (horloge.getElapsedTime().asMilliseconds()
+                >= intervalleMs) {
+
+                jeu->executerTour();
+
+                simulationTerminee =
+                    jeu->estTermine();
+
+                if (simulationTerminee) {
+                    enPause = true;
+
+                    std::cout
+                        << "Simulation terminee."
+                        << std::endl;
+                }
 
                 horloge.restart();
             }
         }
 
-        // Affichage de la grille
-        renderGrid(window, jeu);
+        // ---------------------------------------------
+        // AFFICHAGE
+        // ---------------------------------------------
+
+        window.clear(sf::Color(25, 25, 30));
+
+        // Grille
+        renderGrid(window, *jeu);
+
+        // Panneau de commandes
+        renderPanneau(
+            window,
+            font,
+            panneauX,
+            hauteurFenetre,
+            enPause,
+            simulationTerminee,
+            intervalleMs
+        );
+
+        window.display();
     }
 }
 
+// =====================================================
+// MODE CONSOLE
+// =====================================================
 
-// Lancement du mode console
-void lancerModeConsole(const std::string& nomFichier,int t_max,int lignes,int colonnes) {
-
+void lancerModeConsole(
+    const std::string& nomFichier,
+    int t_max,
+    int lignes,
+    int colonnes
+) {
     auto regle = std::make_unique<RegleConway>();
 
-    Jeu jeu(lignes, colonnes, std::move(regle), t_max);
+    Jeu jeu(
+        lignes,
+        colonnes,
+        std::move(regle),
+        t_max
+    );
 
-    // Chargement de la grille initiale
     jeu.chargerGrille(nomFichier);
 
-    // Récupération du nom du fichier sans extension
     std::filesystem::path cheminEntree(nomFichier);
 
     std::string nomSortie =
         cheminEntree.stem().string() + "_out";
 
-    // Création du chemin du dossier de sortie
     std::filesystem::path dossierSortie =
         cheminEntree.parent_path() / nomSortie;
 
-    // Exécution et sauvegarde des itérations
     jeu.executerModeConsole(dossierSortie.string());
 }
 
+// =====================================================
+// PROGRAMME PRINCIPAL
+// =====================================================
 
-// Programme principal
 int main() {
 
-    std::cout << "======================================" << std::endl;
-    std::cout << "             JEU DE LA VIE" << std::endl;
-    std::cout << "======================================" << std::endl;
+    std::cout
+        << "======================================"
+        << std::endl;
 
-    std::cout << "\nBienvenue dans le Jeu de la Vie !" << std::endl;
+    std::cout
+        << "             JEU DE LA VIE"
+        << std::endl;
+
+    std::cout
+        << "======================================"
+        << std::endl;
 
     std::string nomFichier;
 
-    int lignes;
-    int colonnes;
-    int t_max;
-    int choix;
-    char changerFichier;
+    int lignes = 0;
+    int colonnes = 0;
+    int t_max = 0;
+    int choix = -1;
 
-    // Boucle principale : permet de changer de fichier
+    char changerFichier = 'o';
+
     do {
 
-        // Demande du fichier
-        std::cout << "\nNom du fichier de configuration : ";
+        // ---------------------------------------------
+        // FICHIER D'ENTRÉE
+        // ---------------------------------------------
+
+        std::cout
+            << "\nNom du fichier de configuration : ";
 
         std::getline(std::cin >> std::ws, nomFichier);
 
-        // Lecture des dimensions
         if (!lireDimensions(nomFichier, lignes, colonnes)) {
-            std::cout << "Impossible de charger ce fichier." << std::endl;
             continue;
         }
 
-        std::cout << "\nDimensions de la grille : "
-                  << lignes << " x " << colonnes << std::endl;
+        std::cout
+            << "\nDimensions de la grille : "
+            << lignes << " x " << colonnes
+            << std::endl;
 
+        // ---------------------------------------------
+        // NOMBRE MAXIMAL D'ITÉRATIONS
+        // ---------------------------------------------
 
-        // Demande du nombre d'itérations
         do {
 
-            std::cout << "\nNombre maximal d'iterations : ";
+            std::cout
+                << "\nNombre maximal d'iterations : ";
 
             if (!(std::cin >> t_max)) {
 
-                std::cout << "Erreur : veuillez saisir un nombre entier."<< std::endl;
+                std::cout
+                    << "Erreur : veuillez saisir un entier."
+                    << std::endl;
+
                 std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(),'\n');
+
+                std::cin.ignore(
+                    std::numeric_limits<std::streamsize>::max(),
+                    '\n'
+                );
+
                 t_max = 0;
             }
 
             if (t_max <= 0) {
-                std::cout << "Erreur : le nombre d'iterations doit etre positif."
-                          << std::endl;
+                std::cout
+                    << "Le nombre d'iterations doit etre positif."
+                    << std::endl;
             }
 
         } while (t_max <= 0);
 
+        // ---------------------------------------------
+        // CHOIX DU MODE
+        // ---------------------------------------------
 
-        // Choix du mode
         do {
 
-            std::cout << "\n========== CHOIX DU MODE =========="
-                      << std::endl;
+            std::cout
+                << "\n========== CHOIX DU MODE =========="
+                << std::endl;
 
             std::cout << "1. Mode Console" << std::endl;
             std::cout << "2. Mode Graphique" << std::endl;
             std::cout << "0. Quitter le jeu" << std::endl;
 
-            std::cout << "===================================" << std::endl;
+            std::cout
+                << "==================================="
+                << std::endl;
 
             std::cout << "Votre choix : ";
 
             if (!(std::cin >> choix)) {
 
-                std::cout << "Erreur : veuillez saisir un nombre."<< std::endl;
+                std::cout
+                    << "Erreur : veuillez saisir un nombre."
+                    << std::endl;
+
                 std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(),'\n');
+
+                std::cin.ignore(
+                    std::numeric_limits<std::streamsize>::max(),
+                    '\n'
+                );
 
                 choix = -1;
                 continue;
@@ -422,52 +567,86 @@ int main() {
 
                 case 1:
 
-                    std::cout << "\nLancement du mode Console..."<< std::endl;
-                    lancerModeConsole(nomFichier, t_max, lignes, colonnes);
-                    break;
+                    std::cout
+                        << "\nLancement du mode Console..."
+                        << std::endl;
 
+                    lancerModeConsole(
+                        nomFichier,
+                        t_max,
+                        lignes,
+                        colonnes
+                    );
+
+                    break;
 
                 case 2:
 
-                    std::cout << "\nLancement du mode Graphique..."<< std::endl;
-                    lancerModeGraphique(nomFichier, t_max, lignes, colonnes);
-                    break;
+                    std::cout
+                        << "\nLancement du mode Graphique..."
+                        << std::endl;
 
+                    lancerModeGraphique(
+                        nomFichier,
+                        t_max,
+                        lignes,
+                        colonnes
+                    );
+
+                    break;
 
                 case 0:
 
-                    std::cout << "\nFermeture du Jeu de la Vie. Au revoir !"<< std::endl;
-                    return 0;
+                    std::cout
+                        << "\nFermeture du Jeu de la Vie."
+                        << std::endl;
 
+                    return 0;
 
                 default:
 
-                    std::cout << "\nChoix invalide. Veuillez recommencer." << std::endl;
+                    std::cout
+                        << "\nChoix invalide."
+                        << std::endl;
+
                     break;
             }
 
-        } while (choix != 1 && choix != 2);
+        } while (choix != 1 && choix != 2 && choix != 0);
 
+        if (choix == 0) {
+            break;
+        }
 
-        //  Demande si l'utilisateur souhaite changer de fichier
-        std::cout << "\nSouhaitez-vous changer de fichier ? (o/n) : ";
+        // ---------------------------------------------
+        // CHANGEMENT DE FICHIER
+        // ---------------------------------------------
+
+        std::cout
+            << "\nSouhaitez-vous changer de fichier ? (o/n) : ";
 
         std::cin >> changerFichier;
 
-        while (changerFichier != 'o' &&
-               changerFichier != 'O' &&
-               changerFichier != 'n' &&
-               changerFichier != 'N') {
+        while (
+            changerFichier != 'o' &&
+            changerFichier != 'O' &&
+            changerFichier != 'n' &&
+            changerFichier != 'N'
+        ) {
+            std::cout
+                << "Reponse invalide. Saisissez o ou n : ";
 
-            std::cout << "Reponse invalide. Saisissez o ou n : ";
             std::cin >> changerFichier;
         }
 
-    } while (changerFichier == 'o' || changerFichier == 'O');
+    } while (
+        changerFichier == 'o' ||
+        changerFichier == 'O'
+    );
 
-
-    std::cout << "\nFermeture du Jeu de la Vie. Au revoir !"
-              << std::endl;
+    std::cout
+        << "\nFermeture du Jeu de la Vie. Au revoir !"
+        << std::endl;
 
     return 0;
 }
