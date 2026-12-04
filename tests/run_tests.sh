@@ -1,6 +1,8 @@
 
 set -e
 
+mkdir -p build/tests
+
 echo "Compilation des tests Jeu de la Vie"
 
 g++ -std=c++17 -Wall -Wextra -Wpedantic \

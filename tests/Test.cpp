@@ -91,9 +91,9 @@ void testerReglesConway() {
 // TEST DE L'OSCILLATEUR BLINKER
 // --------------------------------------------------
 
-void testerEvolutionBlinker() {
+void testerEvolutionOscillateur() {
 
-    std::cout << "\n=== TEST DE L'OSCILLATEUR BLINKER ===\n";
+    std::cout << "\n=== TEST DE L'OSCILLATEUR ===\n";
 
     Jeu jeu(
         5,
@@ -377,7 +377,7 @@ int main() {
     std::cout << "====================================\n";
 
     testerReglesConway();
-    testerEvolutionBlinker();
+    testerEvolutionOscillateur();
     testerDetectionStabilite();
     testerArretNombreIterations();
     testerGrilleVideStable();

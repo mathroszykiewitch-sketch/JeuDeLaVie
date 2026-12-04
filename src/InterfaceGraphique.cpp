@@ -86,9 +86,6 @@ void InterfaceGraphique::dessinerPanneau(sf::RenderWindow& fenetre, const sf::Fo
     dessinerTexte(fenetre, police, "FLECHE BAS", 16, positionX + 20.f, 305.f, vert);
     dessinerTexte(fenetre, police, "Ralentir", 14, positionX + 20.f, 330.f);
 
-    dessinerTexte(fenetre, police, "R", 16, positionX + 20.f, 375.f, vert);
-    dessinerTexte(fenetre, police, "Reinitialiser", 14, positionX + 20.f, 400.f);
-
     dessinerTexte(fenetre, police, "ECHAP", 16, positionX + 20.f, 445.f, vert);
     dessinerTexte(fenetre, police, "Quitter", 14, positionX + 20.f, 470.f);
 
