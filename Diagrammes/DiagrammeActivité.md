@@ -2,32 +2,42 @@
 config:
   theme: redux-color
 ---
+
 stateDiagram-v2
-    [*] --> Initialisation 
-    Initialisation : Démarrer le jeu
+    [*]--> Initialisation
+    Initialisation : Initialisation du programme
 
-    Initialisation --> Detection 
-    Detection : Choisir le fichier
-    Detection --> LectureEntree : Oui
-    LectureEntree : Lire le fichier
+    Initialisation --> Detection
+    Detection : Fichier entrer ?
+
+    Detection --> Lire : Oui
     Detection --> Detection : Non
+    Lire : Lecture des dimensions de la grille
 
-    LectureEntree --> ExtractionDimensions
-    ExtractionDimensions : Récuperer les dimensions de la matrice
+    Lire --> Jeu
+    Jeu : Création de l'objet jeu
 
-    ExtractionDimensions --> ChargementMatrice
-    ChargementMatrice : Charger la matrice
+    Jeu --> Chargement
+    Chargement : Chargement du fichier
 
-    ChargementMatrice --> SelectionMode
+    Chargement --> Reussite
+    Reussite : Chargement Réussi ? 
 
-    SelectionMode : Selectionner le mode
-    SelectionMode --> ModeConsole : Mode batch / Fichiers
-    SelectionMode --> ModeGraphique : Mode interactif SFML
+    Reussite --> ErreurD : Non
+    ErreurD : Afficher une erreur
+    ErreurD --> Detection
 
-    state ModeConsole {
+    Reussite --> Iteration
+    Iteration : Demander le nombre d'itération
+
+    Iteration --> Choix 
+    Choix : Choix du Mode
+
+    Choix --> Console
+    Choix --> Graphique
+
+    state Console {
         state JeuC {
-            JeuC : Jeu
-
             [*] --> ComptageC
             ComptageC : Vérifier l'état des cellules voisines
 
@@ -44,11 +54,16 @@ stateDiagram-v2
         Sauvegarde --> VerificationIteration
         VerificationIteration : Nombre d'itération max atteint ? 
 
-        VerificationIteration --> JeuC : Non
         VerificationIteration --> [*] : Oui
+        VerificationIteration --> VerificationStable : Non
+        VerificationStable : Matrice stable ?
+
+        VerificationStable -->[*] : Oui
+        VerificationStable -->JeuC : Non
+
     }
 
-    state ModeGraphique {
+    state Graphique {
         [*] --> GestionTemps
         GestionTemps : Temps en pause ?
 
@@ -56,7 +71,6 @@ stateDiagram-v2
         GestionTemps --> JeuG : Non
 
         state JeuG {
-            JeuG : Jeu
 
             [*] --> ComptageG
             ComptageG : Vérifier l'état des cellules voisines
@@ -71,11 +85,18 @@ stateDiagram-v2
         JeuG --> Simulation 
         Simulation : Dessiner la matrice
 
-        Simulation --> GestionTemps
+        Simulation --> Temps
+        Temps : Ajouter une itération
+
+        Temps --> GestionTemps
     }
 
-    ModeConsole --> Fin
-    ModeGraphique --> Fin
-    Fin : Fermer le jeu
+    Console --> Fin
+    Graphique --> Fin
 
-    Fin --> [*]
+    Fin --> Demande
+    Demande : Choisir un autre fichier ?
+
+    Demande --> Detection : Oui
+    Demande --> Fin : Non
+    Fin : Fermer le jeu
