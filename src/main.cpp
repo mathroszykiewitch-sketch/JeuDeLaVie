@@ -90,8 +90,8 @@ int main(int argc, char* argv[]) {
     std::cout << "____________________________________" << std::endl;
 
     std::string nomFichier;
-    int lignes = 0;
-    int colonnes = 0;
+    int l = 0;
+    int c = 0;
     int t_max = 0;
     int choix = -1;
 
@@ -114,7 +114,7 @@ int main(int argc, char* argv[]) {
         }
 
         // Vérification du fichier et récupération des dimensions
-        if (!lireDimensions(nomFichier, lignes, colonnes)) {
+        if (!lireDimensions(nomFichier, l, c)) {
 
             std::cerr << "Impossible de charger ce fichier." << std::endl;
 
@@ -124,7 +124,7 @@ int main(int argc, char* argv[]) {
             }
             continue;
         }
-        std::cout << "\nDimensions de la grille : " << lignes << " lignes et " << colonnes << " colonnes." << std::endl;
+        std::cout << "\nDimensions de la grille : " << l << " x " << c << std::endl;
 
         // Demande du nombre maximal d'itérations
         do {
@@ -171,11 +171,11 @@ int main(int argc, char* argv[]) {
         switch (choix) {
 
             case 1:
-                lancerModeConsole(nomFichier, lignes, colonnes, t_max);
+                lancerModeConsole(nomFichier, l, c, t_max);
                 break;
 
             case 2:
-                lancerModeGraphique(nomFichier, lignes, colonnes, t_max);
+                lancerModeGraphique(nomFichier, l, c, t_max);
                 break;
 
             case 0:
