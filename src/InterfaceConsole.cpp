@@ -7,7 +7,7 @@
 #include <string>
 
 // Constructeur
-InterfaceConsole::InterfaceConsole(Jeu& jeu, const std::string& dossierSortie): jeu(jeu),dossierSortie(dossierSortie) {}
+InterfaceConsole::InterfaceConsole(Jeu& jeu, const std::string& dossierSortie): jeu(jeu), dossierSortie(dossierSortie) {}
 
 // Lancement de l'interface console
 // Création du dossier puis sauvegarde de la génération initiale puis génération des itérations suivantes jusqu'a t_max ou que sa soit stable
