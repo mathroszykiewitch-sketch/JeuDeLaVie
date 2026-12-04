@@ -4,6 +4,7 @@ config:
 ---
 
 classDiagram
+    direction TB
 
     class Jeu {
         -Grille grille
@@ -11,11 +12,12 @@ classDiagram
         -int t
         -int t_max
         -bool stable
-        +Jeu(int, int, unique_ptr~Regle~, int)
-        +executerTour()
+        +Jeu(int m, int n, unique_ptr~Regle~ regleInitiale, int t_max)
+        +executerTour() void
         +estTermine() bool
         +estStable() bool
         +getGrille() Grille&
+        +getGrille() const Grille&
         +getIteration() int
     }
 
@@ -24,84 +26,99 @@ classDiagram
         -int n
         -vector~vector~Cellule~~ matrice
         -vector~vector~Cellule~~ tamponMatrice
-        +Grille(int, int)
+        +Grille(int m, int n)
         +getM() int
         +getN() int
-        +getCellule(int, int) Cellule&
-        +compterVoisinsVivants(int, int) int
-        +preparerTour(Regle&) bool
-        +appliquerMiseAJour()
+        +getCellule(int i, int j) Cellule&
+        +getCellule(int i, int j) const Cellule&
+        +compterVoisinsVivants(int i, int j) int
+        +preparerTour(Regle& regle) bool
+        +appliquerMiseAJour() void
     }
 
     class Cellule {
         -int i
         -int j
         -unique_ptr~Etat~ etat
-        +Cellule(int, int, unique_ptr~Etat~)
+        +Cellule(int i, int j, unique_ptr~Etat~ initialEtat)
+        +~Cellule()
+        +Cellule(Cellule&&)
+        +operator=(Cellule&&) Cellule&
+        +Cellule(const Cellule&) delete
+        +operator=(const Cellule&) delete
         +getI() int
         +getJ() int
-        +setEtat(unique_ptr~Etat~)
+        +setEtat(unique_ptr~Etat~ nouvelEtat) void
         +getEtat() Etat*
         +estVivante() bool
-        +verifierEtat(Grille, int, int, Regle)
+        +verifierEtat(const Grille& grille, int i, int j, Regle& regle) void
     }
 
     class Etat {
         <<abstract>>
+        +~Etat()
         +estVivant() bool*
-        +verifier(Cellule, Grille, int, int, Regle)*
+        +verifier(Cellule& cellule, const Grille& grille, int i, int j, Regle& regle) void*
     }
 
     class Vivant {
         +estVivant() bool
-        +verifier(Cellule, Grille, int, int, Regle)
+        +verifier(Cellule& cellule, const Grille& grille, int i, int j, Regle& regle) void
     }
 
     class Mort {
         +estVivant() bool
-        +verifier(Cellule, Grille, int, int, Regle)
+        +verifier(Cellule& cellule, const Grille& grille, int i, int j, Regle& regle) void
     }
 
     class Regle {
         <<abstract>>
-        +doitVivre(bool, int) bool*
+        +~Regle()
+        +doitVivre(bool estActuellementVivante, int nbVoisins) bool*
     }
 
     class RegleConway {
-        +doitVivre(bool, int) bool
+        +doitVivre(bool estActuellementVivante, int nbVoisins) bool
     }
 
     class GestionFichier {
         <<utility>>
-        +chargerGrille(Grille, string) bool$
-        +sauvegarderGrille(Grille, string) bool$
-        +creerDossier(path) bool$
+        +chargerGrille(Grille& grille, string chemin) bool$
+        +sauvegarderGrille(const Grille& grille, string chemin) bool$
+        +creerDossier(path chemin) bool$
     }
 
     class Interface {
         <<abstract>>
-        +lancer()*
+        +~Interface()
+        +lancer() void*
     }
 
     class InterfaceConsole {
         -Jeu& jeu
-        -path dossierSortie
-        +lancer()
+        -filesystem::path dossierSortie
+        +InterfaceConsole(Jeu& jeu, string dossierSortie)
+        +lancer() void
     }
 
     class InterfaceGraphique {
         -Jeu& jeu
-        +lancer()
+        -string cheminPolice
+        -unsigned int tailleCellule
+        -dessinerTexte(RenderWindow& fenetre, Font& police, string contenu, unsigned int taille, float x, float y, Color couleur) void
+        -dessinerGrille(RenderWindow& fenetre) void
+        -dessinerPanneau(RenderWindow& fenetre, Font& police, float positionX, unsigned int hauteur, bool enPause, bool terminee, int intervalleMs) void
+        +InterfaceGraphique(Jeu& jeu, string cheminPolice, unsigned int tailleCellule)
+        +lancer() void
     }
 
-    Jeu *-- Grille : possède
-    Jeu *-- Regle : possède
-    Grille *-- Cellule : contient
-    Cellule *-- Etat : possède
+    Jeu "1" *-- "1" Grille : possède
+    Jeu "1" *-- "1" Regle : possède
+    Grille "1" *-- "0..*" Cellule : contient
+    Cellule "1" *-- "1" Etat : possède
 
     Etat <|-- Vivant
     Etat <|-- Mort
-
     Regle <|-- RegleConway
 
     Interface <|-- InterfaceConsole
@@ -111,6 +128,5 @@ classDiagram
     InterfaceGraphique --> Jeu : utilise
 
     GestionFichier ..> Grille : charge et sauvegarde
-    Cellule ..> Regle : utilise
+    Cellule ..> Regle : applique
     Cellule ..> Grille : consulte
-    Jeu ..> RegleConway : configuration possible
