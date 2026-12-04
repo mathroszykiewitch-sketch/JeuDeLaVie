@@ -149,7 +149,12 @@ void lancerModeConsole(
 // PROGRAMME PRINCIPAL
 // =====================================================
 
-int main() {
+int main(int argc, char* argv[]) {
+    if (argc > 2) {
+    std::cerr << "Usage : " << argv[0]
+              << " [fichier_grille]" << std::endl;
+    return 1;
+}
 
     std::cout
         << "======================================"
@@ -173,21 +178,27 @@ int main() {
 
     char changerFichier = 'o';
 
-
+bool utiliserArgument = (argc == 2);
     do {
 
         // ---------------------------------------------
         // FICHIER DE CONFIGURATION
         // ---------------------------------------------
 
-        std::cout
-            << "\nNom du fichier de configuration : ";
+        if (argc == 2) {
+    nomFichier = argv[1];
+    std::cout << "\nFichier de configuration : "
+              << nomFichier << std::endl;
+}
+else {
+    std::cout
+        << "\nNom du fichier de configuration : ";
 
-        std::getline(
-            std::cin >> std::ws,
-            nomFichier
-        );
-
+    std::getline(
+        std::cin >> std::ws,
+        nomFichier
+    );
+}
         if (!lireDimensions(
             nomFichier,
             lignes,
