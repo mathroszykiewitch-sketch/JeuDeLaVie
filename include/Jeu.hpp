@@ -15,6 +15,7 @@ private:
     std::unique_ptr<Regle> regle; //Pointeur intelligent sur la règle
     int t;       // Itération actuelle
     int t_max;   // Nombre max d'itérations
+    bool stable;
 
 public:
     Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max); //Constructeur

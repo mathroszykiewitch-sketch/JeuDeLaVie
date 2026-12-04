@@ -29,7 +29,7 @@ public:
     int compterVoisinsVivants(int i, int j) const;
 
     // Prépare le tour du jeu
-    void preparerTour(Regle& regle);
+    bool preparerTour(Regle& regle);
 
     // Applique les changements du tampon vers la matrice principale
     void appliquerMiseAJour();

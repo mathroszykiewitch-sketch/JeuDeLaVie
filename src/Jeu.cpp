@@ -10,10 +10,13 @@
 #include <chrono> // Inclusion pour gérer le temps
 
 //Constructeur
-Jeu::Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max) : grille(m, n) {
+Jeu::Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max)
+    : grille(m, n) {
+
     this->regle = std::move(regleInitiale);
     this->t = 0;
     this->t_max = t_max;
+    this->stable = false;
 }
 
 //Renvoie la grille du jeu
@@ -21,9 +24,10 @@ const Grille& Jeu::getGrille() const {
     return grille;
 }
 
-//Vérifie que le jeu est terminé (t = t_max)
+//Vérifie que le jeu est terminé (t = t_max) ou si la matrice ne change plus
+// Vérifie si le jeu est terminé
 bool Jeu::estTermine() const {
-    return t >= t_max;
+    return t >= t_max || stable;
 }
 
 //Charge une grille depuis un fichuier
@@ -55,27 +59,64 @@ void Jeu::chargerGrille(const std::string& cheminFichier) {
     }
 }
 
-//Execute un jeu
+// Exécute une itération du jeu
 void Jeu::executerTour() {
 
-    // Calculer les prochains états dans le tampon
-    grille.preparerTour(*regle);
-    grille.appliquerMiseAJour(); //Affichage des nouvelles valeurs
-    t++; //Ajout d'une itération
+    // Calculer la prochaine génération et vérifier sa stabilité
+    bool changement = grille.preparerTour(*regle);
+
+    // Appliquer les changements
+    grille.appliquerMiseAJour();
+
+    // Incrémenter le nombre d'itérations
+    t++;
+
+    // Si aucune cellule n'a changé, la grille est stable
+    if (!changement) {
+
+        stable = true;
+
+        std::cout << "La grille est stable à l'iteration "
+                  << t << "." << std::endl;
+    }
 }
 
 //Jeu en mode console
+// Jeu en mode console
 void Jeu::executerModeConsole(const std::string& dossierSortie) {
 
+    // Création du dossier de sortie
     std::filesystem::create_directories(dossierSortie);
 
-    //Continu tant que le jeu n'est pas finit
+    // Sauvegarder la grille initiale
+    std::string cheminFichier =
+        dossierSortie + "/iteration_0.txt";
+
+    grille.sauvegarder(cheminFichier);
+
+    std::cout << "Iteration 0 sauvegardee." << std::endl;
+
+    // Exécuter les générations suivantes
     while (!estTermine()) {
-        //Crée un fichier de sortie pour chaque itération 
-        std::string cheminFichier = dossierSortie + "/itération_" + std::to_string(t) + ".txt";
-        grille.sauvegarder(cheminFichier); //Sauvegarde de l'itération actuelle
-        executerTour(); //Execute le tour suivant
-        std::cout << "Itération " << t << " exécuté et sauvegardé." << std::endl; //Affiche un message dans la console
+
+        executerTour();
+
+        // Sauvegarder la nouvelle génération
+        cheminFichier =
+            dossierSortie + "/iteration_" + std::to_string(t) + ".txt";
+
+        grille.sauvegarder(cheminFichier);
+
+        std::cout << "Iteration " << t
+                  << " sauvegardee." << std::endl;
+    }
+
+    if (stable) {
+        std::cout << "\nSimulation arretee : grille stable." << std::endl;
+    }
+    else {
+        std::cout << "\nSimulation arretee : nombre maximal "
+                  << "d'iterations atteint." << std::endl;
     }
 }
 

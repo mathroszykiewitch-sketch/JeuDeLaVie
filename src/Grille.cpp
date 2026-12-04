@@ -69,8 +69,8 @@ int Grille::compterVoisinsVivants(int i, int j) const {
     return count; // renvoie le nombre total de vivants
 }
 
-//Prépare le tour du jeu
-void Grille::preparerTour(Regle& regle) {
+// Prépare le tour du jeu et détecte la stabilité
+bool Grille::preparerTour(Regle& regle) {
 
     // Copier la grille actuelle dans le tampon
     for (int i = 0; i < m; ++i) {
@@ -78,7 +78,11 @@ void Grille::preparerTour(Regle& regle) {
 
             bool vivante = matrice[i][j].estVivante();
 
-            tamponMatrice[i][j].setEtat(vivante ? static_cast<Etat*>(new Vivant()): static_cast<Etat*>(new Mort()));
+            tamponMatrice[i][j].setEtat(
+                vivante
+                    ? static_cast<Etat*>(new Vivant())
+                    : static_cast<Etat*>(new Mort())
+            );
         }
     }
 
@@ -86,9 +90,26 @@ void Grille::preparerTour(Regle& regle) {
     for (int i = 0; i < m; ++i) {
         for (int j = 0; j < n; ++j) {
 
-            tamponMatrice[i][j].verifierEtat(*this, i, j, regle);
+            tamponMatrice[i][j].verifierEtat(
+                *this, i, j, regle
+            );
         }
     }
+
+    // Vérifier si au moins une cellule change d'état
+    for (int i = 0; i < m; ++i) {
+        for (int j = 0; j < n; ++j) {
+
+            if (matrice[i][j].estVivante() !=
+                tamponMatrice[i][j].estVivante()) {
+
+                return true;
+            }
+        }
+    }
+
+    // Aucune cellule n'a changé : la grille est stable
+    return false;
 }
 
 //Appliquer les changements du tampon à la matrice principale

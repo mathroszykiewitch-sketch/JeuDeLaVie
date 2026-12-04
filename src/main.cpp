@@ -6,6 +6,8 @@
 #include <filesystem>
 #include <limits>
 #include <string>
+#include <chrono>
+#include <algorithm>
 
 // Inclusion des fichiers
 #include "Jeu.hpp"
@@ -40,7 +42,7 @@ bool lireDimensions(const std::string& nomFichier, int& lignes, int& colonnes) {
 // Dessin de la grille
 void renderGrid(sf::RenderWindow& window, const Jeu& jeu) {
 
-    window.clear(sf::Color::Black);
+    window.clear(sf::Color(25, 25, 30));
 
     sf::RectangleShape cell(
         sf::Vector2f(
@@ -48,8 +50,6 @@ void renderGrid(sf::RenderWindow& window, const Jeu& jeu) {
             static_cast<float>(cellSize - 1)
         )
     );
-
-    cell.setFillColor(sf::Color::White);
 
     const Grille& grille = jeu.getGrille();
 
@@ -64,8 +64,19 @@ void renderGrid(sf::RenderWindow& window, const Jeu& jeu) {
                     static_cast<float>(i * cellSize)
                 });
 
-                window.draw(cell);
+                cell.setFillColor(sf::Color(100, 220, 140));
+
+            } else {
+
+                cell.setFillColor(sf::Color(40, 40, 48));
             }
+
+            cell.setPosition({
+                static_cast<float>(j * cellSize),
+                static_cast<float>(i * cellSize)
+            });
+
+            window.draw(cell);
         }
     }
 
@@ -74,62 +85,122 @@ void renderGrid(sf::RenderWindow& window, const Jeu& jeu) {
 
 
 // Lancement du mode graphique
-void lancerModeGraphique(const std::string& nomFichier,int t_max,int lignes,int colonnes) {
+void lancerModeGraphique(
+    const std::string& nomFichier,
+    int t_max,
+    int lignes,
+    int colonnes
+) {
 
+    // Création de la règle de Conway
     auto regle = std::make_unique<RegleConway>();
 
+    // Création du jeu
     Jeu jeu(lignes, colonnes, std::move(regle), t_max);
 
+    // Chargement de la grille initiale
     jeu.chargerGrille(nomFichier);
 
+    // Création de la fenêtre SFML
     sf::RenderWindow window(
         sf::VideoMode({
             static_cast<unsigned int>(colonnes * cellSize),
             static_cast<unsigned int>(lignes * cellSize)
         }),
-        "Jeu de la Vie - Mode Graphique (SFML)"
+        "Jeu de la Vie - Mode Graphique"
     );
 
-    bool enPause = true;
+    // Limitation du nombre d'images par seconde
+    window.setFramerateLimit(60);
 
+    // La simulation démarre automatiquement
+    bool enPause = false;
+
+    // Intervalle entre deux générations (en millisecondes)
+    int intervalleMs = 100;
+
+    // Horloge permettant de contrôler la vitesse
+    sf::Clock horloge;
+
+    // Boucle principale
     while (window.isOpen()) {
 
+        // Gestion des événements
         while (const std::optional<sf::Event> event = window.pollEvent()) {
 
+            // Fermeture de la fenêtre
             if (event->is<sf::Event::Closed>()) {
                 window.close();
             }
 
+            // Gestion du clavier
             if (const auto* keyPressed =
                 event->getIf<sf::Event::KeyPressed>()) {
 
-                if (keyPressed->code == sf::Keyboard::Key::Space) {
+                switch (keyPressed->code) {
 
-                    enPause = !enPause;
+                    // Pause / Reprise
+                    case sf::Keyboard::Key::Space:
 
-                    std::cout << (enPause
-                        ? "Simulation en pause."
-                        : "Simulation en cours...")
-                        << std::endl;
-                }
+                        enPause = !enPause;
 
-                if (keyPressed->code == sf::Keyboard::Key::R) {
+                        horloge.restart();
 
-                    enPause = true;
+                        std::cout << (enPause
+                            ? "Simulation en pause."
+                            : "Simulation reprise.")
+                            << std::endl;
 
-                    std::cout << "Simulation mise en pause."
-                              << std::endl;
+                        break;
+
+                    // Accélération
+                    case sf::Keyboard::Key::Up:
+
+                        intervalleMs = std::max(20, intervalleMs - 20);
+
+                        std::cout << "Vitesse : "
+                                  << intervalleMs << " ms"
+                                  << std::endl;
+
+                        break;
+
+                    // Ralentissement
+                    case sf::Keyboard::Key::Down:
+
+                        intervalleMs = std::min(1000, intervalleMs + 20);
+
+                        std::cout << "Vitesse : "
+                                  << intervalleMs << " ms"
+                                  << std::endl;
+
+                        break;
+
+                    // Fermeture avec Echap
+                    case sf::Keyboard::Key::Escape:
+
+                        window.close();
+
+                        break;
+
+                    default:
+                        break;
                 }
             }
         }
 
+        // Exécution d'une génération
         if (!enPause && !jeu.estTermine()) {
-            jeu.executerTour();
+
+            if (horloge.getElapsedTime().asMilliseconds() >= intervalleMs) {
+
+                jeu.executerTour();
+
+                horloge.restart();
+            }
         }
 
+        // Affichage de la grille
         renderGrid(window, jeu);
-
-        sf::sleep(sf::milliseconds(100));
     }
 }
 
