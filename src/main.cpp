@@ -171,11 +171,11 @@ int main(int argc, char* argv[]) {
         switch (choix) {
 
             case 1:
-                lancerModeConsole(nomFichier, l, c, t_max);
+                lancerModeConsole(nomFichier, t_max, l, c);
                 break;
 
             case 2:
-                lancerModeGraphique(nomFichier, l, c, t_max);
+                lancerModeGraphique(nomFichier, t_max, l, c);
                 break;
 
             case 0:
