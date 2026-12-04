@@ -13,12 +13,12 @@ Les tests ne nécessitent pas SFML.
 
 ## Contenu
 
-### TestSuite.cpp
+### Test.cpp
 
 Contient les tests suivants :
 
 - Vérification des règles de Conway.
-- Évolution d'un oscillateur Blinker.
+- Évolution d'un oscillateur.
 - Détection de stabilité.
 - Arrêt au nombre maximal d'itérations.
 - Détection d'une grille vide stable.
@@ -34,5 +34,4 @@ Script automatisant la compilation et l'exécution des tests.
 Depuis la racine du projet :
 
 ```bash
-chmod +x tests/run_tests.sh
-./tests/run_tests.sh
+bash tests/run_tests.sh

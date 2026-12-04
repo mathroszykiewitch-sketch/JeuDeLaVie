@@ -16,7 +16,7 @@ sequenceDiagram
     participant SFML as Fenetre SFML
 
     rect rgb(235, 245, 255)
-        Note over Utilisateur,Fichier: Initialisation commune aux Consoles
+        Note over Utilisateur,Fichier: Initialisation commune aux modes
 
         Utilisateur->>Main: Lancer le programme
         Main->>Utilisateur: Demander le chemin du fichier

@@ -1,8 +1,7 @@
 #ifndef CELLULE_HPP
 #define CELLULE_HPP
 
-//inclusion de la mémoire pour utiliser unique_ptr
-#include <memory>
+#include <memory> //inclusion de la mémoire pour utiliser unique_ptr
 #include "Etat.hpp" // inclusion de la classe etat
 
 //Remplace include pour éviter l'inclusion circulaire
