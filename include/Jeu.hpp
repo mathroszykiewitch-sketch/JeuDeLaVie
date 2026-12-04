@@ -20,12 +20,15 @@ private:
 public:
     Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max); //Constructeur
 
-    void chargerGrille(const std::string& cheminFichier); // Carge une grille depuis un fichier
     void executerTour(); //Exécute une itération
+
     bool estTermine() const; // indique si t_max est atteint
+    bool estStable() const;
+
+    Grille& getGrille();
     const Grille& getGrille() const; //Retourne une référence vers la grille
 
-    void executerModeConsole(const std::string& dossierSortie); // Mode console
-    void executerModeGraphique(); // Mode graphique
+    int getIteration() const;
+
 };
 #endif

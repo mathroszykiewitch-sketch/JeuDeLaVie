@@ -7,11 +7,15 @@
 
 #include "Jeu.hpp"
 #include "RegleConway.hpp"
+
+#include "Fichier.hpp"
+
 #include "InterfaceGraphique.hpp"
 #include "InterfaceConsole.hpp"
 
+
 // =====================================================
-// LECTURE DES DIMENSIONS DU FICHIER
+// LECTURE DES DIMENSIONS
 // =====================================================
 
 bool lireDimensions(
@@ -19,27 +23,33 @@ bool lireDimensions(
     int& lignes,
     int& colonnes
 ) {
+
     std::ifstream fichier(nomFichier);
 
     if (!fichier.is_open()) {
+
         std::cerr << "Erreur : impossible d'ouvrir le fichier."
                   << std::endl;
+
         return false;
     }
 
-    fichier >> lignes >> colonnes;
+    if (!(fichier >> lignes >> colonnes) ||
+        lignes <= 0 ||
+        colonnes <= 0) {
 
-    if (!fichier || lignes <= 0 || colonnes <= 0) {
         std::cerr << "Erreur : dimensions invalides."
                   << std::endl;
+
         return false;
     }
 
     return true;
 }
 
+
 // =====================================================
-// CRÉATION DU JEU
+// CREATION DU JEU
 // =====================================================
 
 std::unique_ptr<Jeu> creerJeu(
@@ -48,6 +58,7 @@ std::unique_ptr<Jeu> creerJeu(
     int colonnes,
     int t_max
 ) {
+
     auto jeu = std::make_unique<Jeu>(
         lignes,
         colonnes,
@@ -55,10 +66,17 @@ std::unique_ptr<Jeu> creerJeu(
         t_max
     );
 
-    jeu->chargerGrille(nomFichier);
+    // Chargement délégué à GestionFichier.
+    if (!GestionFichier::chargerGrille(
+        jeu->getGrille(),
+        nomFichier
+    )) {
+        return nullptr;
+    }
 
     return jeu;
 }
+
 
 // =====================================================
 // MODE GRAPHIQUE
@@ -70,8 +88,6 @@ void lancerModeGraphique(
     int lignes,
     int colonnes
 ) {
-    std::cout << "\nLancement du mode graphique..."
-              << std::endl;
 
     auto jeu = creerJeu(
         nomFichier,
@@ -80,10 +96,15 @@ void lancerModeGraphique(
         t_max
     );
 
+    if (!jeu) {
+        return;
+    }
+
     InterfaceGraphique interface(*jeu);
 
     interface.lancer();
 }
+
 
 // =====================================================
 // MODE CONSOLE
@@ -95,8 +116,6 @@ void lancerModeConsole(
     int lignes,
     int colonnes
 ) {
-    std::cout << "\nLancement du mode console..."
-              << std::endl;
 
     auto jeu = creerJeu(
         nomFichier,
@@ -104,6 +123,10 @@ void lancerModeConsole(
         colonnes,
         t_max
     );
+
+    if (!jeu) {
+        return;
+    }
 
     std::filesystem::path cheminEntree(nomFichier);
 
@@ -120,6 +143,7 @@ void lancerModeConsole(
 
     interface.lancer();
 }
+
 
 // =====================================================
 // PROGRAMME PRINCIPAL
@@ -139,6 +163,7 @@ int main() {
         << "======================================"
         << std::endl;
 
+
     std::string nomFichier;
 
     int lignes = 0;
@@ -147,6 +172,7 @@ int main() {
     int choix = -1;
 
     char changerFichier = 'o';
+
 
     do {
 
@@ -174,6 +200,7 @@ int main() {
             << "\nDimensions de la grille : "
             << lignes << " x " << colonnes
             << std::endl;
+
 
         // ---------------------------------------------
         // NOMBRE MAXIMAL D'ITERATIONS
@@ -209,6 +236,7 @@ int main() {
 
         } while (t_max <= 0);
 
+
         // ---------------------------------------------
         // CHOIX DU MODE
         // ---------------------------------------------
@@ -229,6 +257,7 @@ int main() {
 
             std::cout << "Votre choix : ";
 
+
             if (!(std::cin >> choix)) {
 
                 std::cout
@@ -243,8 +272,10 @@ int main() {
                 );
 
                 choix = -1;
+
                 continue;
             }
+
 
             switch (choix) {
 
@@ -259,6 +290,7 @@ int main() {
 
                     break;
 
+
                 case 2:
 
                     lancerModeGraphique(
@@ -270,6 +302,7 @@ int main() {
 
                     break;
 
+
                 case 0:
 
                     std::cout
@@ -277,6 +310,7 @@ int main() {
                         << std::endl;
 
                     return 0;
+
 
                 default:
 
@@ -293,9 +327,11 @@ int main() {
             choix != 0
         );
 
+
         if (choix == 0) {
             break;
         }
+
 
         // ---------------------------------------------
         // CHANGEMENT DE FICHIER
@@ -305,6 +341,7 @@ int main() {
             << "\nSouhaitez-vous changer de fichier ? (o/n) : ";
 
         std::cin >> changerFichier;
+
 
         while (
             changerFichier != 'o' &&
@@ -323,6 +360,7 @@ int main() {
         changerFichier == 'o' ||
         changerFichier == 'O'
     );
+
 
     std::cout
         << "\nFermeture du Jeu de la Vie. Au revoir !"

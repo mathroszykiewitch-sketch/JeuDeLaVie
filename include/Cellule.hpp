@@ -16,7 +16,7 @@ private:
     std::unique_ptr<Etat> etat; // pointeur unique et intelligent contenant l'état de la cellule
 
 public:
-    Cellule(int i, int j, Etat* initialEtat); //Constructeur
+    Cellule(int i, int j, std::unique_ptr<Etat> initialEtat); //Constructeur
     ~Cellule() = default; // Destructeur
 
     // Autoriser le déplacement pour les vecteurs
@@ -31,7 +31,7 @@ public:
     int getI() const;
     int getJ() const;
     
-    void setEtat(Etat* nouvelEtat); //Remplace l'état actuel de la cellule
+    void setEtat(std::unique_ptr<Etat> nouvelEtat); //Remplace l'état actuel de la cellule
     Etat* getEtat() const; //Retourne un pointeur vers l'état actuel
 
     bool estVivante() const; //Permet de connaitre l'etat de la cellule

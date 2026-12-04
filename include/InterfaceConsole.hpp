@@ -2,6 +2,8 @@
 #define INTERFACE_CONSOLE_HPP
 
 #include <string>
+#include <filesystem>
+
 #include "Interface.hpp"
 
 class Jeu;
@@ -10,7 +12,7 @@ class Jeu;
 class InterfaceConsole : public Interface {
 private:
     Jeu& jeu;
-    std::string dossierSortie;
+    std::filesystem::path dossierSortie;
 
 public:
     InterfaceConsole(Jeu& jeu, const std::string& dossierSortie);

@@ -5,6 +5,8 @@
 #include "Regle.hpp"
 #include "Vivant.hpp"
 
+#include <memory>
+
 //Indique si une cellule est vivante
 bool Mort::estVivant() const {
     return false;
@@ -16,6 +18,9 @@ void Mort::verifier(Cellule& cellule, const Grille& grille, int i, int j, Regle&
     bool nait = regle.doitVivre(false, nbVoisins); //Application de la règle
 
     if (nait) {
-        cellule.setEtat(new Vivant()); //Changement d'état si la règle dit de naitre
+        cellule.setEtat(std::make_unique<Vivant>());; //Changement d'état si la règle dit de naitre
     }
 }
+
+
+

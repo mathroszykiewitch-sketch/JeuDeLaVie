@@ -3,10 +3,12 @@
 #include "Grille.hpp"
 #include "Regle.hpp"
 
-Cellule::Cellule(int i, int j, Etat* initialEtat) {
+#include <utility>
+
+Cellule::Cellule(int i, int j, std::unique_ptr<Etat> initialEtat) {
     this->i = i; //initialisation de la ligne
     this->j = j;//initialisation de la colonne
-    this->etat.reset(initialEtat); //initialisation etat
+    this->etat = (std::move(initialEtat)); //initialisation etat
 }
 
 //Retourne la coordonnée de la ligne
@@ -20,8 +22,8 @@ int Cellule::getJ() const {
 }
 
 //Modifie l'état d'une cellule
-void Cellule::setEtat(Etat* nouvelEtat) {
-    etat.reset(nouvelEtat); // Remplace l'ancien état  via le unique_ptr
+void Cellule::setEtat(std::unique_ptr<Etat> nouvelEtat) {
+    etat = std::move(nouvelEtat); // Remplace l'ancien état  via le unique_ptr
 }
 
 //Retourne un pointeur vers l'état
