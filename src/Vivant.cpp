@@ -1,4 +1,4 @@
-//Inclusion des classes
+// Inclusion
 #include "Vivant.hpp"
 #include "Cellule.hpp"
 #include "Grille.hpp"
@@ -7,18 +7,18 @@
 
 #include <memory>
 
-//Indique si la cellule est vivante
+//Indique si la cellule est bien vivante
 bool Vivant::estVivant() const {
     return true;
 }
 
-//Vérifie si une cellule survit
+// Vérifie si une cellule survit par rapport aux règles
 void Vivant::verifier(Cellule& cellule, const Grille& grille, int i, int j, Regle& regle) {
-    int nbVoisins = grille.compterVoisinsVivants(i, j); //Comptage des voisins vivants
-    bool survit = regle.doitVivre(true, nbVoisins); //Application de la règle
+    int nbVoisins = grille.compterVoisinsVivants(i, j); 
+    bool survit = regle.doitVivre(true, nbVoisins); 
 
     if (!survit) {
-        cellule.setEtat(std::make_unique<Mort>()); //si la règle ne doit pas survivre alors elle meurt
+        cellule.setEtat(std::make_unique<Mort>()); 
     }
 }
 

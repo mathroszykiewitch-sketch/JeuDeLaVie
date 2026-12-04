@@ -1,3 +1,4 @@
+// Inclusion
 #include <iostream>
 #include <fstream>
 #include <filesystem>
@@ -15,10 +16,7 @@
 int totalTests = 0;
 int testsReussis = 0;
 
-// --------------------------------------------------
-// OUTILS DE TEST
-// --------------------------------------------------
-
+// Verifie si la condition est remplie ou non
 void verifier(bool condition, const std::string& message) {
 
     totalTests++;
@@ -32,44 +30,30 @@ void verifier(bool condition, const std::string& message) {
     }
 }
 
+// Méthode faisant naître une cellule
 void rendreVivante(Grille& grille, int i, int j) {
 
-    grille.getCellule(i, j).setEtat(
-        std::make_unique<Vivant>()
-    );
+    grille.getCellule(i, j).setEtat(std::make_unique<Vivant>());
 }
 
+// Methode faisant mourir une cellule
 void rendreMorte(Grille& grille, int i, int j) {
 
-    grille.getCellule(i, j).setEtat(
-        std::make_unique<Mort>()
-    );
+    grille.getCellule(i, j).setEtat(std::make_unique<Mort>());
 }
 
-// --------------------------------------------------
-// TEST DES REGLES DE CONWAY
-// --------------------------------------------------
-
+// Test sur les Règles de Conway
 void testerReglesConway() {
 
-    std::cout << "\n=== TEST DES REGLES DE CONWAY ===\n";
+    std::cout << "\n___ TEST DES REGLES DE CONWAY ___\n";
 
     RegleConway regle;
 
-    verifier(
-        regle.doitVivre(false, 3),
-        "Une cellule morte avec 3 voisins nait."
-    );
+    verifier(regle.doitVivre(false, 3), "Une cellule morte avec 3 voisins nait.");
 
-    verifier(
-        regle.doitVivre(true, 2),
-        "Une cellule vivante avec 2 voisins survit."
-    );
+    verifier(regle.doitVivre(true, 2), "Une cellule vivante avec 2 voisins survit.");
 
-    verifier(
-        regle.doitVivre(true, 3),
-        "Une cellule vivante avec 3 voisins survit."
-    );
+    verifier(regle.doitVivre(true, 3), "Une cellule vivante avec 3 voisins survit.");
 
     verifier(
         !regle.doitVivre(true, 1),

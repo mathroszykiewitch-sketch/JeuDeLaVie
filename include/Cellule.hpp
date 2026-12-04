@@ -1,26 +1,26 @@
 #ifndef CELLULE_HPP
 #define CELLULE_HPP
 
-#include <memory> //inclusion de la mémoire pour utiliser unique_ptr
-#include "Etat.hpp" // inclusion de la classe etat
+// Inclusions
+#include <memory> 
+#include "Etat.hpp" 
 
-//Remplace include pour éviter l'inclusion circulaire
 class Grille;
 class Regle;
 
+// Classe chargé de gérer les cellules 
 class Cellule {
 private:
-    int i; //coordonnée de la ligne
-    int j; // coordonnée de la colonne
-    std::unique_ptr<Etat> etat; // pointeur unique et intelligent contenant l'état de la cellule
+    int i; //ligne
+    int j; // colonne
+    std::unique_ptr<Etat> etat; // etat
 
 public:
     Cellule(int i, int j, std::unique_ptr<Etat> initialEtat); //Constructeur
     ~Cellule() = default; // Destructeur
 
-    // Autoriser le déplacement pour les vecteurs
-    Cellule(Cellule&&) noexcept = default;
-    Cellule& operator=(Cellule&&) noexcept = default;
+    Cellule(Cellule&&) noexcept = default; // Création d'une cellule
+    Cellule& operator=(Cellule&&) noexcept = default; // Remplacement d'une cellule
 
     // Interdire la copie 
     Cellule(const Cellule&) = delete;

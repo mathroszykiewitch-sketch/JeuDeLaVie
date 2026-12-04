@@ -1,3 +1,4 @@
+// Inclusions
 #include "Fichier.hpp"
 
 #include "Grille.hpp"
@@ -10,83 +11,72 @@
 #include <vector>
 #include <memory>
 
+// Charge la grille
 bool GestionFichier::chargerGrille(Grille& grille, const std::string& chemin) {
 
     std::ifstream fichier(chemin);
 
+    // Verifie que le fichier est ouvert
     if (!fichier.is_open()) {
-        std::cerr << "Erreur : impossible d'ouvrir le fichier : "
-                  << chemin << std::endl;
+        std::cerr << "Erreur : impossible d'ouvrir le fichier : "<< chemin << std::endl;
         return false;
     }
 
-    int lignes;
-    int colonnes;
+    int l; // lignes
+    int c; // colonnes
 
-    // Lecture des dimensions.
-    if (!(fichier >> lignes >> colonnes)) {
+    // Verifie que les dimensions soient présentes
+    if (!(fichier >> l >> c)) {
         std::cerr << "Erreur : dimensions illisibles." << std::endl;
         return false;
     }
 
-    // Vérification des dimensions.
-    if (lignes != grille.getM() || colonnes != grille.getN() || lignes <= 0 || colonnes <= 0) {
-
+    // Vérifie que les dimensions sont correctes
+    if (l != grille.getM() || c != grille.getN() || l <= 0 || c <= 0) {
         std::cerr << "Erreur : dimensions incompatibles." << std::endl;
         return false;
     }
 
-    // Lecture temporaire pour éviter de modifier la grille
-    // si le fichier contient des données incorrectes.
-    std::vector<std::vector<int>> donnees(
-        lignes,
-        std::vector<int>(colonnes)
-    );
+    // Création d'un tableau pour lire les valeurs afin de les vérifiées
+    std::vector<std::vector<int>> donnees(l, std::vector<int>(c));
 
-    for (int i = 0; i < lignes; ++i) {
-        for (int j = 0; j < colonnes; ++j) {
+    for (int i = 0; i < l; ++i) {
+        for (int j = 0; j < c; ++j) {
 
+            // Vérifie qu'il ne manque pas de valeurs
             if (!(fichier >> donnees[i][j])) {
                 std::cerr << "Erreur : données incomplètes." << std::endl;
                 return false;
             }
 
+            // Vérifie que les cellules sont soit 0 ou 1
             if (donnees[i][j] != 0 && donnees[i][j] != 1) {
-                std::cerr << "Erreur : état de cellule invalide."
-                          << std::endl;
+                std::cerr << "Erreur : état de cellule invalide."<< std::endl;
                 return false;
             }
         }
     }
 
-    // Vérification de l'absence de données supplémentaires.
+    // Vériie si rien n'est en plus
     std::string elementSupplementaire;
-
     if (fichier >> elementSupplementaire) {
-        std::cerr << "Erreur : données supplémentaires dans le fichier."
-                  << std::endl;
+        std::cerr << "Erreur : données supplémentaires dans le fichier."<< std::endl;
         return false;
     }
 
-    // Application des données uniquement après validation complète.
-    for (int i = 0; i < lignes; ++i) {
-        for (int j = 0; j < colonnes; ++j) {
+    // On attribue pour chaque cellule Vivant ou Mort en fonction de sa valeur
+    for (int i = 0; i < l; ++i) {
+        for (int j = 0; j < c; ++j) {
 
             if (donnees[i][j] == 1) {
-                grille.getCellule(i, j).setEtat(
-                    std::make_unique<Vivant>()
-                );
+                grille.getCellule(i, j).setEtat(std::make_unique<Vivant>());
             }
             else {
-                grille.getCellule(i, j).setEtat(
-                    std::make_unique<Mort>()
-                );
+                grille.getCellule(i, j).setEtat(std::make_unique<Mort>());
             }
         }
     }
-
     std::cout << "Grille chargee avec succes." << std::endl;
-
     return true;
 }
 
@@ -95,52 +85,50 @@ bool GestionFichier::sauvegarderGrille(const Grille& grille, const std::string& 
 
     std::ofstream fichier(chemin);
 
+    // Vérifie si le fichier est ouvert
     if (!fichier.is_open()) {
-        std::cerr << "Erreur : impossible de sauvegarder "
-                  << chemin << std::endl;
+        std::cerr << "Erreur : impossible de sauvegarder " << chemin << std::endl;
         return false;
     }
 
-    // Écriture des dimensions.
-    fichier << grille.getM() << " "
-            << grille.getN() << "\n";
+    // Ecrie les dimensions dans le fichier
+    fichier << grille.getM() << " "<< grille.getN() << "\n";
 
-    // Écriture de la matrice.
+    // Écrie la matrice par rapport à son etat
     for (int i = 0; i < grille.getM(); ++i) {
 
         for (int j = 0; j < grille.getN(); ++j) {
 
-            fichier << (
-                grille.getCellule(i, j).estVivante() ? 1 : 0
-            ) << " ";
+            if (grille.getCellule(i,j).estVivante()) {
+                fichier << 1 << " ";
+            }
+            else {
+                fichier << 0 << " ";
+            }
+            fichier << "\n";
         }
-
-        fichier << "\n";
     }
-
     fichier.close();
 
+
+    // Vérifie que l'on écrit dans le bon fichier
     if (!fichier) {
-        std::cerr << "Erreur pendant l'ecriture du fichier."
-                  << std::endl;
+        std::cerr << "Erreur pendant l'ecriture du fichier."<< std::endl;
         return false;
     }
-
     return true;
 }
 
-
-bool GestionFichier::creerDossier( const std::filesystem::path& chemin) {
+// Création du dossier
+bool GestionFichier::creerDossier(const std::filesystem::path& chemin) {
 
     std::error_code erreur;
 
     std::filesystem::create_directories(chemin, erreur);
 
     if (erreur) {
-        std::cerr << "Erreur lors de la creation du dossier : "
-                  << erreur.message() << std::endl;
+        std::cerr << "Erreur lors de la création du dossier : " << erreur.message() << std::endl;
         return false;
     }
-
     return true;
 }

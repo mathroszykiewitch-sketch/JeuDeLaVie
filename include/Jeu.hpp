@@ -1,21 +1,21 @@
 #ifndef JEU_HPP
 #define JEU_HPP
 
-#include <string> // Inclusion de string pour les chemins de fichiers.
-#include <memory> // Inclusion de memory pour unique_ptr.
+// Inclusion
+#include <string> 
+#include <memory> 
 
-//Inclusion des classes Grilles et Règles
 #include "Grille.hpp"
 #include "Regle.hpp"
 
-//Classe principale gérant la simulation
+// Classe gérant le déroulement du jeu
 class Jeu {
 private:
-    Grille grille; //Grille contenant les cellules du jeu
-    std::unique_ptr<Regle> regle; //Pointeur intelligent sur la règle
-    int t;       // Itération actuelle
+    Grille grille; // Grille 
+    std::unique_ptr<Regle> regle; // Règles
+    int t;       // Itération 
     int t_max;   // Nombre max d'itérations
-    bool stable;
+    bool stable; // stabilité du système
 
 public:
     Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max); //Constructeur
@@ -23,12 +23,11 @@ public:
     void executerTour(); //Exécute une itération
 
     bool estTermine() const; // indique si t_max est atteint
-    bool estStable() const;
+    bool estStable() const; // indique si la grille est stable
 
-    Grille& getGrille();
+    Grille& getGrille(); // Modifie la grille
     const Grille& getGrille() const; //Retourne une référence vers la grille
 
-    int getIteration() const;
-
+    int getIteration() const; // Récupère les itérations
 };
 #endif
