@@ -105,9 +105,9 @@ classDiagram
         -Jeu& jeu
         -string cheminPolice
         -unsigned int tailleCellule
-        -dessinerTexte(RenderWindow& fenetre, Font& police, string contenu, unsigned int taille, float x, float y, Color couleur) void
-        -dessinerGrille(RenderWindow& fenetre) void
-        -dessinerPanneau(RenderWindow& fenetre, Font& police, float positionX, unsigned int hauteur, bool enPause, bool terminee, int intervalleMs) void
+        -Texte(RenderWindow& fenetre, Font& police, string contenu, unsigned int taille, float x, float y, Color couleur) void
+        -GGrille(RenderWindow& fenetre) void
+        -Panneau(RenderWindow& fenetre, Font& police, float positionX, unsigned int hauteur, bool enPause, bool terminee, int intervalleMs) void
         +InterfaceGraphique(Jeu& jeu, string cheminPolice, unsigned int tailleCellule)
         +lancer() void
     }
