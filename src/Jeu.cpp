@@ -11,10 +11,12 @@ Jeu::Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max) : grille
     this->t_max = t_max;
     this->stable = false;
 
+    // Vérification des règles du jeu
     if (!this->regle) {
         throw std::invalid_argument("La regle du jeu ne peut pas etre nulle.");
     }
 
+    // Vérification des itérations max
     if (this->t_max <= 0) {
         throw std::invalid_argument("Le nombre maximal d'iterations doit etre positif.");
     }
@@ -22,18 +24,20 @@ Jeu::Jeu(int m, int n, std::unique_ptr<Regle> regleInitiale, int t_max) : grille
 
 // Getteur 
 Grille& Jeu::getGrille() {
-    return grille;
+    return grille; // Référence modifiable vers la grille du jeu
 }
 
 const Grille& Jeu::getGrille() const {
-    return grille;
+    return grille; // Référence constante vers la grille
 }
 
-// Indique les etats du jeu
+// Indique si la simulation s'arrête
+// Si matrice stable ou si t_max atteint
 bool Jeu::estTermine() const {
     return t == t_max || stable;
 }
 
+// Indique si la grille est stable
 bool Jeu::estStable() const {
     return stable;
 }
@@ -43,19 +47,23 @@ int Jeu::getIteration() const {
     return t;
 }
 
-// Execution du jeu
+// Execution d'une génération du jeu
 void Jeu::executerTour() {
 
+    // Empêche évolution 
     if (estTermine()) {
         return;
     }
 
+    // Calcule la prochaine génération dans le tampon
     bool changement = grille.preparerTour(*regle);
 
+    // Application des modifications
     grille.appliquerMiseAJour();
 
-    t++;
+    t++; // t+1
 
+    // Si aucun changement -> matrice stable
     if (!changement) {
         stable = true;
     }

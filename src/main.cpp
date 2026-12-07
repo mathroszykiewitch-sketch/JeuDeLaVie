@@ -8,9 +8,7 @@
 
 #include "Jeu.hpp"
 #include "RegleConway.hpp"
-
 #include "Fichier.hpp"
-
 #include "InterfaceGraphique.hpp"
 #include "InterfaceConsole.hpp"
 
@@ -19,11 +17,13 @@ bool lireDimensions(const std::string& nomFichier,int& l,int& c) {
 
     std::ifstream fichier(nomFichier);
 
+    // Vérifie si le fichier et ouvert
     if (!fichier.is_open()) {
         std::cerr << "Erreur : impossible d'ouvrir le fichier."<< std::endl;
         return false;
     }
 
+    // Lecture et vérification des dimensions
     if (!(fichier >> l >> c) || l <= 0 || c <= 0) {
         std::cerr << "Erreur : dimensions invalides." << std::endl;
         return false;
@@ -31,9 +31,10 @@ bool lireDimensions(const std::string& nomFichier,int& l,int& c) {
     return true;
 }
 
-// Création d'un objet jeu'
+// Création d'un objet jeu
 std::unique_ptr<Jeu> creerJeu(const std::string& nomFichier, int l, int c, int t_max) {
 
+    // Création du jeu avec les dimensions et la règle de Conway
     auto jeu = std::make_unique<Jeu>( l, c, std::make_unique<RegleConway>(), t_max);
 
     // Vérification du chargement de la grille
@@ -43,12 +44,13 @@ std::unique_ptr<Jeu> creerJeu(const std::string& nomFichier, int l, int c, int t
     return jeu;
 }
 
-// Graphique
+// Lance la simulation de l'interface graphique
 void lancerModeGraphique(const std::string& nomFichier, int t_max, int l, int c) {
 
     // Crée le jeu et charge sa grille
     auto jeu = creerJeu(nomFichier, l, c, t_max);
 
+    // Interruption du chargement si problème
     if (!jeu) {
         return;
     }
@@ -58,20 +60,21 @@ void lancerModeGraphique(const std::string& nomFichier, int t_max, int l, int c)
     interface.lancer();
 }
 
-// Console
+//  Lance la simulation de l'interface console
 void lancerModeConsole(const std::string& nomFichier, int t_max, int l, int c) {
 
     // Crée le jeu et charge sa grille
     auto jeu = creerJeu(nomFichier, l, c, t_max);
 
+    // Interruption du chargement si problème
     if (!jeu) {
         return;
     }
 
     // Fichier et Dossier
-    std::filesystem::path cheminEntree(nomFichier);
-    std::string nomSortie = cheminEntree.stem().string() + "_out"; 
-    std::filesystem::path dossierSortie = cheminEntree.parent_path() / nomSortie;
+    std::filesystem::path cheminEntree(nomFichier); // Récupération du fichier d'entrée
+    std::string nomSortie = cheminEntree.stem().string() + "_out"; // Nom du dossier
+    std::filesystem::path dossierSortie = cheminEntree.parent_path() / nomSortie; // Dossier de sortie crée à côté du fichier d'entrée
 
     // Crée et lance l'interface du jeu
     InterfaceConsole interface(*jeu, dossierSortie.string());
@@ -89,6 +92,7 @@ int main(int argc, char* argv[]) {
     std::cout << "          JEU DE LA VIE             " << std::endl;
     std::cout << "____________________________________" << std::endl;
 
+    // Variables pour l'éxécution
     std::string nomFichier;
     int l = 0;
     int c = 0;
@@ -103,12 +107,15 @@ int main(int argc, char* argv[]) {
     do {
         // Choix du fichier
         if (utiliserArgument) {
+
+            // Utilisation du fichier transmis en argument
             nomFichier = argv[1];
             utiliserArgument = false;
 
             std::cout << "\nFichier fourni : " << nomFichier << std::endl;
 
         } else {
+            // Demande du chemin du fichier
             std::cout << "\nEntrez le nom du fichier : ";
             std::getline(std::cin >> std::ws, nomFichier);
         }
@@ -135,11 +142,15 @@ int main(int argc, char* argv[]) {
 
                 std::cout << "Veuillez entrer un nombre entier." << std::endl;
 
+                // Réinitialisation de l'erreur
                 std::cin.clear();
+
+                // Suppression des caractères invalides
                 std::cin.ignore( std::numeric_limits<std::streamsize>::max(), '\n');
                 t_max = 0;
             }
             else if (t_max <= 0) {
+                // Refus de valeurs nulles ou négatives
                 std::cout << "Le nombre d'iterations doit etre positif." << std::endl;
             }
         } while (t_max <= 0);
@@ -152,6 +163,7 @@ int main(int argc, char* argv[]) {
             std::cout << "0 - Quitter" << std::endl;
             std::cout << "Votre choix : ";
 
+            // Vérification de la validité
             if (!(std::cin >> choix)) {
 
                 std::cout << "Veuillez entrer un nombre valide." << std::endl;
@@ -183,6 +195,7 @@ int main(int argc, char* argv[]) {
                 break;
         }
 
+        // Choix de charger un nouveau fichier
         if (choix != 0) {
 
             do {
@@ -190,6 +203,7 @@ int main(int argc, char* argv[]) {
                 std::cout << "\nVoulez-vous charger un autre fichier ? (o/n) : ";
                 std::cin >> changerFichier;
 
+                // Vérification de la réponse saisie
                 if (changerFichier != 'o' && changerFichier != 'O' && changerFichier != 'n' && changerFichier != 'N') {
 
                     std::cout << "Veuillez repondre par o ou n." << std::endl;

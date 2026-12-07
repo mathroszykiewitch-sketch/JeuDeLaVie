@@ -13,7 +13,7 @@ Grille::Grille(int m, int n) {
     this->m = m;
     this->n = n;
 
-    // Vérification des règles
+    // Vérification des dimensions de la grille
     if (m <= 0 || n <= 0) {
         throw std::invalid_argument("Les dimensions de la grille doivent etre positives.");
     }
@@ -24,7 +24,7 @@ Grille::Grille(int m, int n) {
 
     for (int i = 0; i < m; ++i) {
 
-        // Ajout d'un vector vide
+        // Ajout d'un vector vide (une ligne à la fin de chaque matrice)
         matrice.emplace_back();
         tamponMatrice.emplace_back();
 
@@ -34,7 +34,7 @@ Grille::Grille(int m, int n) {
 
         for (int j = 0; j < n; ++j) {
 
-            // Transmissions des paramètres au vector
+            // Les matrices sont initialisées avec des 0
             matrice[i].emplace_back(i, j, std::make_unique<Mort>());
             tamponMatrice[i].emplace_back(i, j, std::make_unique<Mort>());
         }
@@ -43,19 +43,19 @@ Grille::Grille(int m, int n) {
 
 // Getters des dimensions de la matrice
 int Grille::getM() const {
-    return m;
+    return m; // Retourne le nombre de lignes
 }
 
 int Grille::getN() const {
-    return n;
+    return n; // Retourne le nombre de colonnes
 }
 
-//Retourne une référence modifiable
+//Retourne une référence modifiable vers une cellule de la matrice principale
 Cellule& Grille::getCellule(int i, int j) {
     return matrice.at(i).at(j);
 }
 
-// Retourne une référence non modifiable
+// Retourne une référence constante vers une cellule, non modifiable
 const Cellule& Grille::getCellule(int i, int j) const {
     return matrice.at(i).at(j);
 }
@@ -72,15 +72,19 @@ int Grille::compterVoisinsVivants(int i, int j) const {
 
         for (int dj = -1; dj <= 1; ++dj) {
 
+            // Cellule principale
             if (di == 0 && dj == 0) {
                 continue;
             }
 
+            // Calcul des coordonnées du voisin
             int ligne = i + di;
             int colonne = j + dj;
 
+            // Vérification des limites
             if (ligne >= 0 && ligne < m && colonne >= 0 && colonne < n) {
 
+                // Voisin vivant alors conteur + 1
                 if (matrice[ligne][colonne].estVivante()) {
                     count++;
                 }
@@ -100,6 +104,7 @@ bool Grille::preparerTour(Regle& regle) {
 
             bool vivante = matrice[i][j].estVivante();
 
+            // Création de l'état dans la matrice tampon
             if (vivante) {
                 tamponMatrice[i][j].setEtat(std::make_unique<Vivant>());
             }
@@ -127,7 +132,7 @@ bool Grille::preparerTour(Regle& regle) {
             }
         }
     }
-    return false;
+    return false; // Aucun changement -> grille stable
 }
 
 // Appliquer les modifications faites dans la matrice tampon à notre matrice
@@ -139,6 +144,7 @@ void Grille::appliquerMiseAJour() {
 
             bool vivante = tamponMatrice[i][j].estVivante();
 
+            // Remplacement de l'ancien état par le nouvel état
             if (vivante) {
                 matrice[i][j].setEtat(std::make_unique<Vivant>());
             }

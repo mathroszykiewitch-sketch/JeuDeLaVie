@@ -14,6 +14,7 @@
 // Charge la grille
 bool GestionFichier::chargerGrille(Grille& grille, const std::string& chemin) {
 
+    // Ouverture du fichier en lecture
     std::ifstream fichier(chemin);
 
     // Verifie que le fichier est ouvert
@@ -25,7 +26,7 @@ bool GestionFichier::chargerGrille(Grille& grille, const std::string& chemin) {
     int l; // lignes
     int c; // colonnes
 
-    // Verifie que les dimensions soient présentes
+    // Lecture des dimensions du fichier (début du fichier)
     if (!(fichier >> l >> c)) {
         std::cerr << "Erreur : dimensions illisibles." << std::endl;
         return false;
@@ -57,7 +58,7 @@ bool GestionFichier::chargerGrille(Grille& grille, const std::string& chemin) {
         }
     }
 
-    // Vériie si rien n'est en plus
+    // Vérifie si rien n'est en plus
     std::string elementSupplementaire;
     if (fichier >> elementSupplementaire) {
         std::cerr << "Erreur : données supplémentaires dans le fichier."<< std::endl;
@@ -80,9 +81,10 @@ bool GestionFichier::chargerGrille(Grille& grille, const std::string& chemin) {
     return true;
 }
 
-
+// Sauvegarde de la grille dans un fichier 
 bool GestionFichier::sauvegarderGrille(const Grille& grille, const std::string& chemin) {
 
+    // Ouverture du fichier en écriture
     std::ofstream fichier(chemin);
 
     // Vérifie si le fichier est ouvert
@@ -94,7 +96,7 @@ bool GestionFichier::sauvegarderGrille(const Grille& grille, const std::string& 
     // Ecrie les dimensions dans le fichier
     fichier << grille.getM() << " "<< grille.getN() << "\n";
 
-    // Écrie la matrice par rapport à son etat
+    // Écriture de la matrice par rapport à son etat
     for (int i = 0; i < grille.getM(); ++i) {
 
         for (int j = 0; j < grille.getN(); ++j) {
@@ -108,10 +110,10 @@ bool GestionFichier::sauvegarderGrille(const Grille& grille, const std::string& 
             fichier << "\n";
         }
     }
-    fichier.close();
+    fichier.close(); // Fermeture du fichier
 
 
-    // Vérifie que l'on écrit dans le bon fichier
+    // Vérifie que le fichier est crée sans erreur
     if (!fichier) {
         std::cerr << "Erreur pendant l'ecriture du fichier."<< std::endl;
         return false;
@@ -122,13 +124,17 @@ bool GestionFichier::sauvegarderGrille(const Grille& grille, const std::string& 
 // Création du dossier
 bool GestionFichier::creerDossier(const std::filesystem::path& chemin) {
 
+    // Utilisation d'une erreur
     std::error_code erreur;
 
+    // Création du dossier
     std::filesystem::create_directories(chemin, erreur);
 
+    // Affichage de l'erreur
     if (erreur) {
         std::cerr << "Erreur lors de la création du dossier : " << erreur.message() << std::endl;
         return false;
     }
     return true;
 }
+
