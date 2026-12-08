@@ -18,7 +18,7 @@ namespace {
     constexpr int intervalleMaximumMs = 2000; // Delai max
 
     // Couleurs
-    const sf::Color vert(100, 220, 140);
+    const sf::Color bleu(100, 220, 240);
     const sf::Color grisF(40, 40, 48);
     const sf::Color grisC(32, 35, 42);
 }
@@ -56,7 +56,7 @@ void InterfaceGraphique::GGrille(sf::RenderWindow& fenetre) const {
             });
 
             if (grille.getCellule(i, j).estVivante()) {
-                cellule.setFillColor(vert);
+                cellule.setFillColor(bleu);
             }
             else {
                 cellule.setFillColor(grisF);
@@ -77,29 +77,29 @@ void InterfaceGraphique::Panneau(sf::RenderWindow& fenetre, const sf::Font& poli
     panneau.setFillColor(grisC);
     fenetre.draw(panneau);
 
-    Texte(fenetre, police, "COMMANDES", 20, positionX + 20.f, 35.f, vert);
+    Texte(fenetre, police, "COMMANDES", 20, positionX + 20.f, 35.f, bleu);
 
     sf::RectangleShape separateur({220.f, 2.f});
     separateur.setPosition({positionX + 20.f, 65.f});
-    separateur.setFillColor(vert);
+    separateur.setFillColor(bleu);
     fenetre.draw(separateur);
 
-    Texte(fenetre, police, "ESPACE", 16, positionX + 20.f, 90.f, vert);
+    Texte(fenetre, police, "ESPACE", 16, positionX + 20.f, 90.f, bleu);
     Texte(fenetre, police, "Pause / Reprendre", 14, positionX + 20.f, 115.f);
 
-    Texte(fenetre, police, "FLECHE DROITE", 16, positionX + 20.f, 165.f, vert);
+    Texte(fenetre, police, "FLECHE DROITE", 16, positionX + 20.f, 165.f, bleu);
     Texte(fenetre, police, "Generation suivante", 14, positionX + 20.f, 190.f);
 
-    Texte(fenetre, police, "FLECHE HAUT", 16, positionX + 20.f, 240.f, vert);
+    Texte(fenetre, police, "FLECHE HAUT", 16, positionX + 20.f, 240.f, bleu);
     Texte(fenetre, police, "Accelerer", 14, positionX + 20.f, 265.f);
 
-    Texte(fenetre, police, "FLECHE BAS", 16, positionX + 20.f, 315.f, vert);
+    Texte(fenetre, police, "FLECHE BAS", 16, positionX + 20.f, 315.f, bleu);
     Texte(fenetre, police, "Ralentir", 14, positionX + 20.f, 340.f);
 
-    Texte(fenetre, police, "ECHAP", 16, positionX + 20.f, 390.f, vert);
+    Texte(fenetre, police, "ECHAP", 16, positionX + 20.f, 390.f, bleu);
     Texte(fenetre, police, "Quitter", 14, positionX + 20.f, 415.f);
 
-    Texte(fenetre, police, "ETAT DE LA SIMULATION", 17, positionX + 20.f, 475.f, vert);
+    Texte(fenetre, police, "ETAT DE LA SIMULATION", 17, positionX + 20.f, 475.f, bleu);
 
     std::string texteEtat;
 
@@ -168,17 +168,11 @@ void InterfaceGraphique::lancer() {
                         break;
 
                     case sf::Keyboard::Key::Up: // Gestion de l'accélération
-                        intervalleMs = std::max(
-                            intervalleMinimumMs,
-                            intervalleMs - 10
-                        );
+                        intervalleMs = std::max(intervalleMinimumMs,intervalleMs - 10);
                         break;
 
-                    case sf::Keyboard::Key::Down: // Gestion du ralentis
-                        intervalleMs = std::min(
-                            intervalleMaximumMs,
-                            intervalleMs + 10
-                        );
+                    case sf::Keyboard::Key::Down: // Gestion du ralentissement
+                        intervalleMs = std::min(intervalleMaximumMs, intervalleMs + 10);
                         break;
 
                     case sf::Keyboard::Key::Escape: // Quitter

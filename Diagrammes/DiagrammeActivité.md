@@ -59,8 +59,10 @@ stateDiagram-v2
         VerificationStable : Matrice stable ?
 
         VerificationStable -->[*] : Oui
-        VerificationStable -->JeuC : Non
+        VerificationStable --> AjoutC : Non
+        AjoutC : Ajout d'une itération
 
+        AjoutC --> JeuC
     }
 
     state Graphique {
@@ -86,17 +88,28 @@ stateDiagram-v2
         Simulation : Dessiner la matrice
 
         Simulation --> Temps
-        Temps : Ajouter une itération
 
-        Temps --> GestionTemps
+
+        Simulation --> Temps
+        Temps : Nombre d'itération max atteint ?
+
+        Temps --> Stable : Non
+        Temps --> [*] : Oui
+        Stable : Matrice stable ?
+
+        Stable --> AjoutG : Non
+        Stable --> [*] : Oui
+        AjoutG : Ajout d'une itération
+
+        AjoutG --> GestionTemps
     }
 
-    Console --> Fin
-    Graphique --> Fin
-
-    Fin --> Demande
+    Console --> Demande
+    Graphique --> Demande
     Demande : Choisir un autre fichier ?
 
     Demande --> Detection : Oui
     Demande --> Fin : Non
     Fin : Fermer le jeu
+
+    Fin --> [*]

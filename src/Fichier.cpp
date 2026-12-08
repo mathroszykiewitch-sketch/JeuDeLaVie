@@ -81,7 +81,7 @@ bool GestionFichier::chargerGrille(Grille& grille, const std::string& chemin) {
     return true;
 }
 
-// Sauvegarde de la grille dans un fichier 
+// Sauvegarde de la grille dans un fichier
 bool GestionFichier::sauvegarderGrille(const Grille& grille, const std::string& chemin) {
 
     // Ouverture du fichier en écriture
@@ -93,31 +93,40 @@ bool GestionFichier::sauvegarderGrille(const Grille& grille, const std::string& 
         return false;
     }
 
-    // Ecrie les dimensions dans le fichier
-    fichier << grille.getM() << " "<< grille.getN() << "\n";
+    // Écriture des dimensions de la grille
+    fichier << grille.getM() << " " << grille.getN() << "\n";
 
-    // Écriture de la matrice par rapport à son etat
+    // Écriture de la matrice ligne par ligne
     for (int i = 0; i < grille.getM(); ++i) {
 
         for (int j = 0; j < grille.getN(); ++j) {
 
-            if (grille.getCellule(i,j).estVivante()) {
-                fichier << 1 << " ";
+            if (grille.getCellule(i, j).estVivante()) {
+                fichier << 1;
             }
             else {
-                fichier << 0 << " ";
+                fichier << 0;
             }
-            fichier << "\n";
+
+            // Séparateur entre les colonnes
+            if (j < grille.getN() - 1) {
+                fichier << " ";
+            }
         }
+
+        // Retour à la ligne après chaque rangée
+        fichier << "\n";
     }
-    fichier.close(); // Fermeture du fichier
 
+    // Fermeture du fichier
+    fichier.close();
 
-    // Vérifie que le fichier est crée sans erreur
+    // Vérification de l'écriture
     if (!fichier) {
-        std::cerr << "Erreur pendant l'ecriture du fichier."<< std::endl;
+        std::cerr << "Erreur pendant l'ecriture du fichier." << std::endl;
         return false;
     }
+
     return true;
 }
 
